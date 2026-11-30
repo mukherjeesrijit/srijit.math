@@ -1,7 +1,7 @@
 <!-- title: The cognitive laziness pandemic is here. Do mathematics daily.
 subtitle: I have been using AI from its inception. As a result, productivity skyrocketed, but my thinking skills have plummeted exponentially. Then, I built srijitmath.com to do mathematics by hand. Now, you have full access to it. Use it to protect yourself before AI eats you from within.
 published: 2026-11-30T13:27:28.552Z
-updated: 2026-11-30T13:27:28.552Z -->
+updated: 2026-11-30T13:28:23.074Z -->
 
 # The cognitive laziness pandemic is here. Do mathematics daily.
 

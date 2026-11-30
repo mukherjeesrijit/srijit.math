@@ -539,10 +539,7 @@ a.who:hover { color: var(--accent); }
 .pages-panel .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .pages-panel .ai-status { margin: 10px 0 0; font-size: 14px; }
 .btn.small.ghost { background: var(--bg); color: var(--ink); }
-.grade-live { margin-top: 16px; border: 1.5px solid var(--accent); border-radius: 12px; padding: 14px 16px; background: var(--accent-soft); }
-.grade-live .kicker { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-.grade-live .typing { color: var(--muted); }
-form.write[hidden], .pages-panel[hidden], .grade-live[hidden] { display: none !important; }
+form.write[hidden], .pages-panel[hidden] { display: none !important; }
 .pick-h { margin: 36px 0 14px; font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 /* Notes (2026-11-22): a topic's notes in place of the problem */
 .tnotes { max-width: 760px; line-height: 1.65; font-size: 16.5px; }
@@ -561,3 +558,14 @@ img.fig { display: block; max-width: 100%; height: auto; margin: 12px 0; backgro
 pre.code { background: var(--soft, #f6f6f6); padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.45; } /* program code in statements */
 .tnotes code { font-size: .92em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
 .blank { display: inline-block; width: 3.5em; border-bottom: 1.5px solid currentColor; margin: 0 .15em; vertical-align: -.15em; } /* fill-in blanks */
+
+/* Tutorial (2026-11-30): Srijit's video and written solution, laid out like a blog post (/problems/<id>/solution/) */
+.tutorial-page { max-width: 720px; margin: 0 auto; padding: 24px 16px 96px; }
+.tutorial h1 { font-size: 34px; line-height: 1.2; letter-spacing: -0.02em; margin: 8px 0 6px; }
+.tutorial .byline { color: var(--muted); margin: 0 0 24px; font-size: 15px; }
+.tutorial .statement-box { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; margin: 0 0 28px; color: var(--ink); }
+.tutorial .video { margin: 0 0 28px; }
+.tutorial .post { font-size: 18px; line-height: 1.7; }
+.tutorial .post h2 { font-size: 24px; margin: 32px 0 8px; }
+.tutorial .post p { margin: 0 0 16px; }
+.tutorial .tut-edit { margin-top: 32px; }

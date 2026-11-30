@@ -8,7 +8,6 @@
   const API = C.community, BASE = C.base || "/cohort/fall-2026/", PAGES = C.problems || "/problems/"; // a problem's page: PAGES + its id
   const box = document.querySelector("[data-discuss]");
   const solveBox = document.querySelector("[data-solve]");
-  const demo = new Map(), grading = new Set(); // DEMO: live grades so far ("solve" or a post id → text; null while it starts)
   const talkBtn = document.querySelector('.actions [data-gate="discuss"]');
   const solveBtn = document.querySelector('.actions [data-gate="solve"]');
   const loveBtn = document.querySelector(".actions [data-love]");
@@ -160,8 +159,7 @@
     if (!x.mine && !x.flagged) out.push(`<button data-act="flag">Flag</button>`);
     if (x.flagged) out.push(`<span class="muted">Flagged</span>`);
     if (me && me.owner) {
-      if (kind === "post" && x.kind === "solution" && !x.mine) out.push(`<button class="gradebtn" data-act="grade">${x.grade == null ? "Grade" : "Change grade"}</button>`,
-        `<button data-act="demo-grade"${grading.has(x.id) ? " disabled" : ""}>${grading.has(x.id) ? "Grading…" : "Grade (demo)"}</button>`); // DEMO: a live grade by Claude, nothing saved
+      if (kind === "post" && x.kind === "solution" && !x.mine) out.push(`<button class="gradebtn" data-act="grade">${x.grade == null ? "Grade" : "Change grade"}</button>`);
       out.push(x.hidden ? `<button data-act="restore">Restore</button>` : `<button data-act="hide">Hide</button>`);
     }
     return out.join("");
@@ -191,7 +189,7 @@
         ${p.edited ? `<button class="muted linkish" data-act="history">edited</button>` : ""}</header>
       ${hiddenNote(p)}<div class="body md">${md(p.body)}</div>
       ${open ? `${graded(p)}
-        <div class="tools">${tools("post", p)}</div>${demoBox(p.id)}
+        <div class="tools">${tools("post", p)}</div>
         <div class="comments">${p.comments.map(commentHTML).join("")}</div>
         <form class="reply"><textarea maxlength="1000" rows="2" placeholder="Reply to ${esc(nm(p.author.name))}…"></textarea>
           <div class="row"><button type="submit" class="btn small">Reply</button></div></form>`
@@ -303,7 +301,7 @@
       const b = e.target.closest("button");
       if (!b) {
         const card = e.target.closest("[data-card]");
-        if (!card || e.target.closest("a, textarea, input, select, form, .comments, .grade-live") || getSelection().toString()) return;
+        if (!card || e.target.closest("a, textarea, input, select, form, .comments") || getSelection().toString()) return;
         const k = Number(card.dataset.card);
         opened.has(k) ? opened.delete(k) : opened.add(k);
         renderThread();
@@ -327,8 +325,6 @@
           v.querySelector(".score").textContent = d.score;
           v.querySelector(".up").classList.toggle("on", value === 1); v.querySelector(".up").setAttribute("aria-pressed", value === 1);
           v.querySelector(".down").classList.toggle("on", value === -1); v.querySelector(".down").setAttribute("aria-pressed", value === -1);
-        } else if (act === "demo-grade") { // DEMO
-          liveGrade(box.dataset.discuss, it.item.body, it.id);
         } else if (act === "clap") {
           const d = await call("POST", "/clap", { post: it.id, n: 1 });
           it.item.claps = d.claps; it.item.myClaps = d.mine;
@@ -407,6 +403,7 @@
   });
   if (solveBtn) solveBtn.addEventListener("click", async () => {
     if (!(await signedInAny())) return askToSignIn();
+    if (me && me.owner) { location.href = "solution/"; return; } // Srijit: Solve opens his solution as a blog page (2026-11-30)
     only(solveBox, solveBtn, solveBox.hidden);
     if (!solveBox.hidden) { const ta = solveBox.querySelector("form.write textarea"); if (ta) ta.focus(); }
   });
@@ -482,9 +479,7 @@
         <textarea maxlength="8000" rows="8" placeholder="Type your solution: Markdown works, and maths goes between $ signs, e.g. $\\frac{1}{n}$. Or paste what your AI gave back."></textarea>
         <div class="preview md"></div>
         <div class="row"><span class="muted">One solution per problem. You can edit it any time.</span>
-          ${me && me.owner ? `<button type="button" class="btn small" data-act="grade">Grade (demo)</button>` : ""}
-          <button type="submit" class="btn accent small">Post to the discussion</button></div></form>
-      ${me && me.owner ? `<div class="grade-live" hidden></div>` : ""}`;
+          <button type="submit" class="btn accent small">Post to the discussion</button></div></form>`;
     const cp = solveBox.querySelector('[data-act="copy-prompt"]'); if (cp) cp.addEventListener("click", (e) => copyPrompt(e.currentTarget));
     const ta = solveBox.querySelector("form.write textarea"), pv = solveBox.querySelector(".preview");
     ta.value = store.get(key) || "";
@@ -637,58 +632,6 @@
       finally { convert.textContent = "Convert to text"; convert.disabled = !pages.length; }
     });
     paint();
-    // DEMO (2026-11-13, for the judges; to be removed when Srijit asks): grade what is in the box, live
-    const gbtn = solveBox.querySelector('[data-act="grade"]');
-    if (!gbtn) return;
-    gbtn.addEventListener("click", () => {
-      if (!ta.value.trim()) return toast("Write or convert a solution first.");
-      liveGrade(solveBox.dataset.solve, ta.value, "solve", gbtn);
-    });
-  }
-  // DEMO (2026-11-13; remove with the buttons): Claude grades a solution live in Srijit's persona, against his "My ideas",
-  // for the Solve box ("solve") or a learner's posted solution (its id). Streams; nothing is saved.
-  function demoBox(id) { // a repaint of the thread keeps what has been written so far
-    if (!demo.has(id)) return "";
-    return `<div class="grade-live" data-demo="${id}"><div class="kicker">Live grade · Claude, in Srijit's persona</div>
-      <div class="md body">${md(demo.get(id) || "") || '<p class="typing">Reading the solution…</p>'}</div></div>`;
-  }
-  function statementText() {
-    const st = document.querySelector("article.statement"); if (!st) return "";
-    const c = st.cloneNode(true), tex = (k) => { const a = k.querySelector('annotation[encoding="application/x-tex"]'); return a ? a.textContent : k.textContent; };
-    c.querySelectorAll(".katex-display").forEach((k) => k.replaceWith(" $$" + tex(k) + "$$ "));
-    c.querySelectorAll(".katex").forEach((k) => k.replaceWith("$" + tex(k) + "$"));
-    return c.textContent.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
-  }
-  async function liveGrade(problem, solution, where, btn) {
-    if (grading.has(where)) return; // already grading this one
-    grading.add(where); demo.set(where, null);
-    const target = () => where === "solve" ? solveBox.querySelector(".grade-live") : document.querySelector(`.grade-live[data-demo="${where}"]`);
-    if (where !== "solve") renderThread(); // opens the box under the post
-    const button = () => btn || document.querySelector(`#post-${where} [data-act="demo-grade"]`);
-    const busy = (on) => { const b = button(); if (b) { b.disabled = on; b.textContent = on ? "Grading…" : "Grade (demo)"; } };
-    let text = "", t = null;
-    const show = () => {
-      const g = target(); if (!g) return;
-      g.hidden = false;
-      if (where === "solve" && !g.querySelector(".body")) g.innerHTML = `<div class="kicker">Live grade · Claude, in Srijit's persona</div><div class="md body"></div>`;
-      const body = g.querySelector(".body"); body.innerHTML = md(text) || '<p class="typing">Reading the solution…</p>'; math(body);
-    };
-    busy(true); if (where === "solve") { const g = target(); if (g) g.innerHTML = ""; } show();
-    try {
-      const r = await fetch(API + "/ai/grade", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
-        body: JSON.stringify({ problem, statement: statementText(), solution }) });
-      if (!r.body) text = await r.text();
-      else {
-        const reader = r.body.getReader(), dec = new TextDecoder();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          text += dec.decode(value, { stream: true }); if (where !== "solve") demo.set(where, text || null);
-          if (!t) t = setTimeout(() => { t = null; show(); }, 120); // repaint a few times a second as it is written
-        }
-      }
-    } catch (err) { text = "_Grading didn't work. Please try again._"; }
-    clearTimeout(t); demo.set(where, text); grading.delete(where); show(); busy(false);
   }
   const AI_ROOM = 12;
   function refreshSolve() { // once the thread is loaded: if I've posted my solution, the box edits it
@@ -1005,9 +948,29 @@
     route();
   }
 
+  // -- the Tutorial page (/problems/<id>/solution/): the video, then Srijit's Idea and Solution, like a blog post --------
+  const tutorial = document.querySelector("[data-tutorial]");
+  async function startTutorial() {
+    const body = tutorial.querySelector(".tut-body"), slug = tutorial.dataset.tutorial;
+    if (!(await signedInAny())) {
+      body.innerHTML = `<p class="soon">Sign in to read the tutorial.</p><button type="button" class="btn accent small" data-act="join">Sign in</button>`;
+      body.querySelector("button").addEventListener("click", askToSignIn); return;
+    }
+    let d;
+    try { d = await call("GET", "/content?p=" + encodeURIComponent(slug)); }
+    catch (err) { body.innerHTML = `<p class="soon">Couldn't load it. Please reload the page.</p>`; return; }
+    const id = (d.video_url || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+    const text = [d.story ? "## Idea\n\n" + d.story : "", d.solution ? "## Solution\n\n" + d.solution : ""].filter(Boolean).join("\n\n");
+    const edit = me && me.owner ? `<p class="tut-edit"><a class="btn small" href="/blog/write/#problem/${encodeURIComponent(slug)}">Edit</a></p>` : "";
+    body.innerHTML = (id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id[1]}" allowfullscreen title="Video"></iframe></div>` : "") +
+      (text ? `<div class="md post">${md(text)}</div>` : (id ? "" : `<p class="soon">The tutorial for this problem is coming soon.</p>`)) + edit;
+    math(body);
+  }
+
+  if (tutorial) startTutorial();
   if (box) { bindDiscussion(); startDiscussion().then(() => API && sidebarCounts()).catch(() => signedOut()); }
   startSolve();
-  if (API) signIn().then((yes) => { if (yes) { startBell(); nameToProfile(); } });
+  if (API) signIn().then((yes) => { if (yes) { startBell(); nameToProfile(); if (me && me.owner) document.querySelectorAll('[data-gate="tutorial"]').forEach((b) => (b.hidden = false)); } });
   if (board && API) startBoard();
   if (latest && API) startRecent();
   if (profileBox && API) startProfile();

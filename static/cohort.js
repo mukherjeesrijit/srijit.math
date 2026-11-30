@@ -252,25 +252,11 @@
     panel.hidden = false;
     panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
-  if (actions) {
+  if (actions) { // Tutorial (2026-11-30): Srijit's video and written solution, as a blog-style page
     actions.addEventListener("click", (e) => {
-      const b = e.target.closest('button[data-gate="video"]'); // Solve and Discuss are community.js
-      if (!b) return;
+      if (!e.target.closest('button[data-gate="tutorial"]')) return;
       if (!signedIn()) return askToEnrol();
-      ["discuss", "solve"].forEach((g) => { // one panel at a time
-        const sec = document.querySelector(`[data-${g}]`), btn = actions.querySelector(`[data-gate="${g}"]`);
-        if (sec) sec.hidden = true;
-        if (btn) btn.setAttribute("aria-expanded", "false");
-      });
-      if (b.getAttribute("aria-expanded") === "true") { b.setAttribute("aria-expanded", "false"); panel.hidden = true; return; }
-      b.setAttribute("aria-expanded", "true");
-      if (content) return showVideo();
-      panel.innerHTML = "<h2>Video</h2><p class=\"soon\">Loading…</p>"; panel.hidden = false; b.disabled = true;
-      load().then((c) => {
-        if (!signedIn()) { panel.hidden = true; askToEnrol(); return; }
-        if (!c) { toast("Couldn't load it. Please try again."); panel.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
-        showVideo();
-      }).finally(() => (b.disabled = false));
+      location.href = "solution/";
     });
   }
   document.addEventListener("copy", (e) => {

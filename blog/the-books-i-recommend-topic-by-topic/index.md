@@ -1,7 +1,7 @@
 <!-- title: The Books I Recommend, Topic by Topic
 subtitle: The books and free courses I recommend, from school mathematics to deep learning.
 published: 2026-11-30T12:55:16.263Z
-updated: 2026-11-30T12:55:16.263Z -->
+updated: 2026-11-30T13:04:32.236Z -->
 
 # The Books I Recommend, Topic by Topic
 
@@ -105,3 +105,4 @@ From first principles to the modern textbooks.
 * *Dive into Deep Learning*, A. Zhang, Z. Lipton, Mu Li and A. J. Smola
 * *Understanding Deep Learning*, Simon Prince
 * *Deep Learning: Foundations and Concepts*, Christopher Bishop and Hugh Bishop
+

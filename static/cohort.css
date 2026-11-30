@@ -569,3 +569,6 @@ pre.code { background: var(--soft, #f6f6f6); padding: 10px 12px; border-radius: 
 .tutorial .post h2 { font-size: 24px; margin: 32px 0 8px; }
 .tutorial .post p { margin: 0 0 16px; }
 .tutorial .tut-edit { margin-top: 32px; }
+.tutorial .post img, .tutorial .md img { max-width: 100%; height: auto; display: block; margin: 16px auto; }
+.tutorial .post, .tutorial .md { overflow-wrap: anywhere; }
+.tutorial .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; }

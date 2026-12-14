@@ -24,7 +24,7 @@
   <select id="ex"><option value="">All exams</option></select>
   <select id="yr"><option value="">All years</option></select>
   <select id="ch"><option value="">All chapters</option></select>
-  <span id="n">loading…</span>
+  <span id="n">loading…</span><button id="out" style="margin-left:auto;font:inherit;padding:6px 10px;border:1px solid #bbb;border-radius:8px;background:#fff">Sign out</button>
 </header>
 <div id="list"></div>
 <script src="auth.js"></script>
@@ -58,6 +58,7 @@ $('list').addEventListener('click', e => {
   const d = e.target.closest('.p'); if (!d) return;
   location.href = 'board.html?p=' + encodeURIComponent(shown[+d.dataset.i].id);
 });
+$('out').addEventListener('click', async () => { try { await apiFetch('/auth/logout', { method: 'POST' }); } catch {} localStorage.removeItem('sb'); location.replace('login.html'); });
 $('q').addEventListener('input', render); ['ch', 'ex', 'yr'].forEach(i => $(i).addEventListener('change', render));
 Promise.all([apiFetch('/problems.json').then(r => r.json()), apiFetch('/api/boards').then(r => r.json()).then(a => new Set(a.map(x => x.problem))).catch(() => new Set())]).then(([d, have]) => { window.have = have; return d; }).then(d => {
   all = d; d.forEach(p => p.ps = parseSrc(p.src));

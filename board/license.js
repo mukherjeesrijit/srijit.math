@@ -1,0 +1,1 @@
+window.TLDRAW_LICENSE = 'tldraw-srijit-mukherjee-2027-12-14/WyJXbWZQRThYSyIsWyIqLnNyaWppdG1hdGguY29tIl0sNzMsIjIwMjctMTItMTQiXQ.vsXCH+bk5QY/Cm4/Vp3A9AWybdUENvKXtSE7dj1+MzVxxYZt6kBhU5TKDQS0Xel0r/vnB1V0x/X/KUJlxbQn5g';   // expires 2027-12-14, domain *.srijitmath.com

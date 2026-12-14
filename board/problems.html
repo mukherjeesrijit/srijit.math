@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problems</title><meta name="robots" content="noindex">
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1c1c1c; background: #fff; }
+  header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #ddd; padding: 12px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, select { font: inherit; padding: 6px 10px; border: 1px solid #bbb; border-radius: 8px; }
+  #q { flex: 1; min-width: 200px; }
+  #n { color: #777; font-size: 13px; }
+  .p { padding: 10px 16px; border-bottom: 1px solid #eee; cursor: pointer; }
+  .p:hover { background: #f6f6f6; }
+  .p.on { background: #fff1e8; }
+  .m { font-size: 12px; color: #777; }
+  .m b { color: #e8590c; }
+  .s { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.5em; overflow: hidden; }
+</style>
+</head>
+<body>
+<header>
+  <input id="q" placeholder="Search problems (text or id)..." autofocus>
+  <select id="ex"><option value="">All exams</option></select>
+  <select id="yr"><option value="">All years</option></select>
+  <select id="ch"><option value="">All chapters</option></select>
+  <span id="n">loading…</span>
+</header>
+<div id="list"></div>
+<script src="auth.js"></script>
+<script>
+let all = [], shown = [], flip = false;
+// "ISI 2004 PSA 48; ISI 2005 PSA 43" -> [{exam:'ISI PSA', year:'2004'}, ...]; "QP BOOK 3" has no year
+function parseSrc(src) {
+  return (src || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
+    const m = /^(.*?)\s*\b((?:19|20)\d\d)\b\s*([A-Za-z]*)/.exec(x);
+    if (!m) return { exam: x.replace(/\s*\d+$/, ''), year: '' };
+    let sec = m[3]; if (/^(GS|KV)$/.test(sec)) sec = '';   // TIFR GS A, RMO KV: keep the exam name only
+    return { exam: (m[1] + (/^(ISI|GATE)$/.test(m[1]) ? ' ' + sec : '')).trim(), year: m[2] };
+  });
+}   // flip: picking the same problem twice must still reach the board
+const $ = id => document.getElementById(id), LIMIT = 150;
+function render() {
+  const q = $('q').value.toLowerCase().trim(), ch = $('ch').value;
+  const ex = $('ex').value, yr = $('yr').value;
+  shown = all.filter(p => (!ch || p.ch === ch) && (!ex || p.ps.some(x => x.exam === ex)) && (!yr || p.ps.some(x => x.year === yr)) && (!q || p.id.toLowerCase().includes(q) || p.st.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q) || (p.src || '').toLowerCase().includes(q)));
+  $('n').textContent = shown.length + ' problems' + (shown.length > LIMIT ? ' (showing ' + LIMIT + ', search to narrow)' : '');
+  const list = $('list'); list.textContent = '';
+  shown.slice(0, LIMIT).forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'p'; d.dataset.i = i;
+    const m = document.createElement('div'); m.className = 'm';
+    const b = document.createElement('b'); b.textContent = p.id; m.append(b, have.has(p.id) ? ' ✎' : '', ' · ' + p.ch + (p.sub ? ' › ' + p.sub : '') + (p.src ? ' · ' + p.src : ''));
+    const s = document.createElement('div'); s.className = 's'; s.textContent = p.st;
+    d.append(m, s); list.append(d);
+  });
+}
+$('list').addEventListener('click', e => {
+  const d = e.target.closest('.p'); if (!d) return;
+  location.href = 'board.html?p=' + encodeURIComponent(shown[+d.dataset.i].id);
+});
+$('q').addEventListener('input', render); ['ch', 'ex', 'yr'].forEach(i => $(i).addEventListener('change', render));
+Promise.all([apiFetch('/problems.json').then(r => r.json()), apiFetch('/api/boards').then(r => r.json()).then(a => new Set(a.map(x => x.problem))).catch(() => new Set())]).then(([d, have]) => { window.have = have; return d; }).then(d => {
+  all = d; d.forEach(p => p.ps = parseSrc(p.src));
+  const fill = (id, vals) => [...new Set(vals)].filter(Boolean).sort().forEach(v => { const o = document.createElement('option'); o.value = o.textContent = v; $(id).append(o); });
+  fill('ex', d.flatMap(p => p.ps.map(x => x.exam))); fill('yr', d.flatMap(p => p.ps.map(x => x.year)).sort().reverse());
+  [...new Set(d.map(p => p.ch))].sort().forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; $('ch').append(o); });
+  render();
+}).catch(() => { location.replace('login.html'); });
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sign in</title><script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;background:#f6f6f6;color:#1c1c1c}
+div{background:#fff;padding:28px;border-radius:14px;box-shadow:0 2px 16px #0002;width:min(340px,90vw);display:grid;gap:14px;justify-items:center}
+h1{margin:0;font-size:20px}#m{color:#b3261e;font-size:14px;min-height:1.2em;margin:0}</style></head>
+<body><div><h1>Sign in</h1><div id="g" style="padding:0;box-shadow:none"></div><p id="m"></p></div>
+<script src="auth.js"></script>
+<script>
+const CLIENT = '32456809169-eaoh4vgfo8usr74l1qk1it6lutacavp7.apps.googleusercontent.com';
+async function onCred(r) {
+  const x = await fetch(API + '/auth/google', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: r.credential }) });
+  if (x.ok) { localStorage.setItem('sb', (await x.json()).token); location.replace('problems.html'); } else document.getElementById('m').textContent = 'That Google account is not allowed.';
+}
+addEventListener('load', function t() {
+  if (!window.google) return setTimeout(t, 200);
+  google.accounts.id.initialize({ client_id: CLIENT, callback: onCred });
+  google.accounts.id.renderButton(document.getElementById('g'), { theme: 'outline', size: 'large', text: 'continue_with' });
+});
+</script></body></html>

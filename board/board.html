@@ -3,13 +3,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="robots" content="noindex">
 <title>Board</title><link rel="stylesheet" href="board.css">
-<style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+<style>html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
 [data-overlay] .tl-container,[data-overlay] .tl-background,[data-overlay] .tl-canvas{background:transparent!important}
 [data-overlay] .problem-card{background:transparent!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 6px #000c}
 </style></head>
 <body><div id="root"></div>
 <script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEnvironments:true,tags:'ams'},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.1,linebreaks:{inline:true,width:'container'}}};</script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
+<script>document.addEventListener("touchmove",function(e){if(e.touches.length<2)e.preventDefault()},{passive:false});document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <script src="auth.js"></script>
 <script src="license.js"></script>
 <script src="render.js"></script>

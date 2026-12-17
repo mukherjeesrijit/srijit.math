@@ -1,11 +1,11 @@
 <!-- title: Rank and nullity of an $m\times n$ matrix
-subtitle: IIT 2026, question 32. Four statements about one matrix, and they all ask the same question.
+subtitle: IIT 2026, question 32. Four statements about one matrix.
 published: 2026-12-17T04:27:37.316Z
-updated: 2026-12-17T04:38:13.437Z -->
+updated: 2026-12-17T04:48:00.779Z -->
 
 # Rank and nullity of an $m\times n$ matrix
 
-Four statements about one matrix, and no obvious place to begin. So before touching any of them I collected the keywords from the options: $m<n$, $m=n$, $m>n$, nullity, $AX=0$, $A^TA$, $AA^T$, singular. They look jumbled, but they are one question wearing different clothes: *what is the rank of this matrix?* If these words do not wake up the linear algebra part of your mind, this problem is a good place to grow it.
+The problem gives four statements about one matrix. Before trying any of them, I collected the keywords from the options: $m<n$, $m=n$, $m>n$, nullity, $AX=0$, $A^TA$, $AA^T$, singular. They are jumbled together, but each of them is a statement about the rank of $A$. If these words do not bring the linear algebra of rank and nullity to mind, this problem is a good place to start building it.
 
 Here is the problem.
 
@@ -25,15 +25,15 @@ What do I need to know about rank? Statement (a) asks for a non-zero $X$ with $A
 $$\operatorname{nullity}(A)+\operatorname{rank}(A)=n,$$
 the number of columns. This is the whole idea of the problem, so I want to see why it is true. Draw $\mathbb R^n$. The null space and the row space both live inside it. A vector $X$ is in the null space precisely when it is perpendicular to every row of $A$, so the two spaces are perpendicular, and together they fill $\mathbb R^n$. Their dimensions add up to $n$. I also need one cap, the rank can never exceed the smaller side, $\operatorname{rank}(A)\le\min(m,n)$, and there are two ways to see it: apply rank–nullity to $A$ and to $A^T$, or just note that the column space lives in $\mathbb R^m$ and the row space in $\mathbb R^n$.
 
-The other statements involve products, $A^TA$, $AA^T$, $AB$, $CA$, so the next question is: what happens to rank when I multiply? Look at $AB$ one column at a time. Each column is a combination of the columns of $A$, so the column space of $AB$ sits inside the column space of $A$ and $\operatorname{rank}(AB)\le\operatorname{rank}(A)$. Do the same for $CA$ one row at a time: its rows are combinations of the rows of $A$, so $\operatorname{rank}(CA)\le\operatorname{rank}(A)$. Multiply on the right, look at columns. Multiply on the left, look at rows. With these two facts, three of the four statements fall in a line each.
+The other statements involve products, $A^TA$, $AA^T$, $AB$, $CA$, so the next question is what happens to the rank when I multiply. Look at $AB$ one column at a time. Each column is a combination of the columns of $A$, so the column space of $AB$ sits inside the column space of $A$ and $\operatorname{rank}(AB)\le\operatorname{rank}(A)$. Do the same for $CA$ one row at a time: its rows are combinations of the rows of $A$, so $\operatorname{rank}(CA)\le\operatorname{rank}(A)$. Multiply on the right, look at columns. Multiply on the left, look at rows. With these two facts, three of the four statements follow in a line each.
 
-Statement (b) is the odd one. As always I check dimensions first: $A^T$ is $n\times m$, so for $m>n$ the product $A^TA$ is $n\times n$ and its rank is at most $n$, so it *could* be singular, but could is not must. When a bound leaves room for equality, I do not try to prove; I hunt for the smallest counterexample. Take $n=1$, $m=2$, $A=\binom11$. Then $A^TA=(2)$, which is not singular, and the statement is false.
+Statement (b) is different from the others. As always I check dimensions first: $A^T$ is $n\times m$, so for $m>n$ the product $A^TA$ is $n\times n$ and its rank is at most $n$, so it *could* be singular, but could is not must. When a bound leaves room for equality, I look for the smallest counterexample instead of trying to prove it. Take $n=1$, $m=2$, $A=\binom11$. Then $A^TA=(2)$, which is not singular, and the statement is false.
 
 ## When is $A^TA$ singular?
 
 The failure of statement (b) points at a better question. If $A^TAx=0$, then $0=x^TA^TAx=\|Ax\|^2$, so $Ax=0$. Hence $\ker(A^TA)=\ker(A)$ (the inclusion $\ker A\subseteq\ker A^TA$ is immediate; I leave it to you), and $A^TA$ is singular exactly when the columns of $A$ are linearly dependent. For $m>n$ either can happen, which is precisely why statement (b) is not forced.
 
-Count the rank first. Most statements about a matrix and its products with its transpose answer themselves.
+Whenever a problem collects statements about a matrix and its products with its transpose, compute the rank first. Most of the statements then follow from the two facts above.
 
 ## The solution, written out
 

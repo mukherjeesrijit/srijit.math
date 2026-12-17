@@ -15,12 +15,13 @@
   .p.on { background: #fff1e8; }
   .m { font-size: 12px; color: #777; }
   .m b { color: #e8590c; }
+  .t { font-weight: 600; font-size: 16px; margin: 1px 0; }
   .s { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 4.5em; overflow: hidden; }
 </style>
 </head>
 <body>
 <header>
-  <input id="q" placeholder="Search problems (text or id)..." autofocus>
+  <input id="q" placeholder="Search by name, id, topic or text… e.g. Polynomials and positive rationals" autocomplete="off">
   <select id="ex"><option value="">All exams</option></select>
   <select id="yr"><option value="">All years</option></select>
   <select id="ch"><option value="">All chapters</option></select>
@@ -29,7 +30,10 @@
 <div id="list"></div>
 <script src="auth.js"></script>
 <script>
-let all = [], shown = [], flip = false;
+let all = [], shown = [], names = {}, want = 0;
+const KEY = 'bp-state';
+const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
+const save = o => { Object.assign(saved, o); try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 // "ISI 2004 PSA 48; ISI 2005 PSA 43" -> [{exam:'ISI PSA', year:'2004'}, ...]; "QP BOOK 3" has no year
 function parseSrc(src) {
   return (src || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
@@ -40,32 +44,48 @@ function parseSrc(src) {
   });
 }   // flip: picking the same problem twice must still reach the board
 const $ = id => document.getElementById(id), LIMIT = 150;
-function render() {
-  const q = $('q').value.toLowerCase().trim(), ch = $('ch').value;
+const norm = t => (t || '').toLowerCase().replace(/[^a-z0-9+\-]+/g, ' ').trim();
+function render(keepOpen) {
+  const terms = norm($('q').value).split(' ').filter(Boolean), ch = $('ch').value;
   const ex = $('ex').value, yr = $('yr').value;
-  shown = all.filter(p => (!ch || p.ch === ch) && (!ex || p.ps.some(x => x.exam === ex)) && (!yr || p.ps.some(x => x.year === yr)) && (!q || p.id.toLowerCase().includes(q) || p.st.toLowerCase().includes(q) || p.sub.toLowerCase().includes(q) || (p.src || '').toLowerCase().includes(q)));
-  $('n').textContent = shown.length + ' problems' + (shown.length > LIMIT ? ' (showing ' + LIMIT + ', search to narrow)' : '');
+  shown = all.filter(p => (!ch || p.ch === ch) && (!ex || p.ps.some(x => x.exam === ex)) && (!yr || p.ps.some(x => x.year === yr)) && terms.every(t => p.hay.includes(t)));
+  if (terms.length) shown.sort((a, b) => terms.every(t => b.nm.includes(t)) - terms.every(t => a.nm.includes(t)));   // name matches first
+  let limit = LIMIT;
+  const at = keepOpen ? shown.findIndex(p => p.id === keepOpen) : -1;
+  if (at >= limit) limit = at + 30;   // coming back to a problem further down: show enough rows to reach it
+  $('n').textContent = shown.length + ' problems' + (shown.length > limit ? ' (showing ' + limit + ', search to narrow)' : '');
   const list = $('list'); list.textContent = '';
-  shown.slice(0, LIMIT).forEach((p, i) => {
-    const d = document.createElement('div'); d.className = 'p'; d.dataset.i = i;
+  shown.slice(0, limit).forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'p' + (p.id === saved.last ? ' on' : ''); d.dataset.i = i; d.dataset.id = p.id;
     const m = document.createElement('div'); m.className = 'm';
     const b = document.createElement('b'); b.textContent = p.id; m.append(b, have.has(p.id) ? ' ✎' : '', ' · ' + p.ch + (p.sub ? ' › ' + p.sub : '') + (p.src ? ' · ' + p.src : ''));
     const s = document.createElement('div'); s.className = 's'; s.textContent = p.st;
-    d.append(m, s); list.append(d);
+    if (p.name) { const t = document.createElement('div'); t.className = 't'; t.textContent = p.name; d.append(m, t, s); } else d.append(m, s);
+    list.append(d);
   });
 }
+const remember = () => save({ q: $('q').value, ex: $('ex').value, yr: $('yr').value, ch: $('ch').value, y: scrollY });
 $('list').addEventListener('click', e => {
   const d = e.target.closest('.p'); if (!d) return;
-  location.href = 'board.html?p=' + encodeURIComponent(shown[+d.dataset.i].id);
+  save({ last: d.dataset.id }); remember();
+  location.href = 'board.html?p=' + encodeURIComponent(d.dataset.id);
 });
 $('out').addEventListener('click', async () => { try { await apiFetch('/auth/logout', { method: 'POST' }); } catch {} localStorage.removeItem('sb'); location.replace('login.html'); });
-$('q').addEventListener('input', render); ['ch', 'ex', 'yr'].forEach(i => $(i).addEventListener('change', render));
-Promise.all([apiFetch('/problems.json').then(r => r.json()), apiFetch('/api/boards').then(r => r.json()).then(a => new Set(a.map(x => x.problem))).catch(() => new Set())]).then(([d, have]) => { window.have = have; return d; }).then(d => {
-  all = d; d.forEach(p => p.ps = parseSrc(p.src));
+const again = () => { render(); remember(); };
+$('q').addEventListener('input', again); ['ch', 'ex', 'yr'].forEach(i => $(i).addEventListener('change', again));
+addEventListener('scroll', () => { clearTimeout(want); want = setTimeout(() => save({ y: scrollY }), 200); }, { passive: true });
+addEventListener('pagehide', remember);
+Promise.all([apiFetch('/problems.json').then(r => r.json()), fetch('names.json').then(r => r.json()).then(n => { names = n; }).catch(() => {}), apiFetch('/api/boards').then(r => r.json()).then(a => new Set(a.map(x => x.problem))).catch(() => new Set())]).then(([d, , have]) => { window.have = have; return d; }).then(d => {
+  all = d; d.forEach(p => { p.ps = parseSrc(p.src); p.name = names[p.id] || ''; p.nm = norm(p.name); p.hay = norm([p.name, p.id, p.ch, p.sub, p.src, p.st].join(' ')); });
   const fill = (id, vals) => [...new Set(vals)].filter(Boolean).sort().forEach(v => { const o = document.createElement('option'); o.value = o.textContent = v; $(id).append(o); });
   fill('ex', d.flatMap(p => p.ps.map(x => x.exam))); fill('yr', d.flatMap(p => p.ps.map(x => x.year)).sort().reverse());
   [...new Set(d.map(p => p.ch))].sort().forEach(c => { const o = document.createElement('option'); o.value = o.textContent = c; $('ch').append(o); });
-  render();
+  const back = new URLSearchParams(location.search).get('p') || saved.last;   // coming back from the board: same filters, same problem
+  if (back) { $('q').value = saved.q || ''; $('ex').value = saved.ex || ''; $('yr').value = saved.yr || ''; $('ch').value = saved.ch || ''; }
+  render(back);
+  const row = back && document.querySelector('.p[data-id="' + CSS.escape(back) + '"]');
+  if (row) { row.scrollIntoView({ block: 'center' }); } else if (saved.y) scrollTo(0, saved.y);
+  $('q').focus({ preventScroll: true });
 }).catch(() => { location.replace('login.html'); });
 </script>
 </body>

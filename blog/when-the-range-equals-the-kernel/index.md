@@ -1,7 +1,7 @@
 <!-- title: When the range equals the kernel
 subtitle: ISI 2020, PMA 2. The condition looks strange, and that is the trick.
 published: 2026-12-17T04:27:37.317Z
-updated: 2026-12-17T04:37:43.047Z -->
+updated: 2026-12-17T04:38:13.437Z -->
 
 # When the range equals the kernel
 
@@ -10,15 +10,14 @@ The condition looks strange, and that is the trick. $\operatorname{Range}(T)=\op
 Here is the problem.
 
 > Let $V$ be a finite dimensional real vector space, and let $T : V \to V$ be a linear map such that $\mathrm{Range}(T) = \mathrm{Ker}(T)$. Which of the following statements is not necessarily true?
-> )}
 >
-> - $T = 0$.
+> (a) $T = 0$.
 >
-> - $T^2 = 0$.
+> (b) $T^2 = 0$.
 >
-> - $0$ is an eigenvalue of $T$.
+> (c) $0$ is an eigenvalue of $T$.
 >
-> - All eigenvalues of $T$ are equal to $0$.
+> (d) All eigenvalues of $T$ are equal to $0$.
 
 ## Chain of thought
 

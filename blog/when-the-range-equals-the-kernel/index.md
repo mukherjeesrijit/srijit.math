@@ -1,54 +1,53 @@
 <!-- title: When the range equals the kernel
-subtitle: ISI 2020, PMA 2. One picture, one line of algebra, and a matrix you should know by heart.
+subtitle: ISI 2020, PMA 2. The condition looks strange, and that is the trick.
 published: 2026-12-17T04:27:37.317Z
-updated: 2026-12-17T04:27:37.317Z -->
+updated: 2026-12-17T04:37:43.047Z -->
 
 # When the range equals the kernel
 
+The condition looks strange, and that is the trick. $\operatorname{Range}(T)=\operatorname{Ker}(T)$: the kernel is a piece of the domain and the range is a piece of the codomain, so how can they be equal? Because here the domain and the codomain are the same space $V$. Both are pieces of one space, and the equality makes sense.
+
 Here is the problem.
 
-> Let $V$ be a finite dimensional real vector space, and let $T:V\to V$ be a linear map such that $\operatorname{Range}(T)=\operatorname{Ker}(T)$. Which of the following statements is **not necessarily true**?
+> Let $V$ be a finite dimensional real vector space, and let $T : V \to V$ be a linear map such that $\mathrm{Range}(T) = \mathrm{Ker}(T)$. Which of the following statements is not necessarily true?
+> )}
 >
-> (a) $T=0$.
-> (b) $T^2=0$.
-> (c) $0$ is an eigenvalue of $T$.
-> (d) All eigenvalues of $T$ are equal to $0$.
+> - $T = 0$.
+>
+> - $T^2 = 0$.
+>
+> - $0$ is an eigenvalue of $T$.
+>
+> - All eigenvalues of $T$ are equal to $0$.
 
-## First, draw it
+## Chain of thought
 
-The first thing to do with a statement like $\operatorname{Range}(T)=\operatorname{Ker}(T)$ is to draw it. Draw $V$ on the left and $V$ again on the right, and an arrow $T$ between them.
+So I drew it. $V$ on the left, $V$ on the right, and $T$ carrying the left to the right. The kernel sits on the left and is sent to $0$. The range sits on the right and is everything $T$ produces. The hypothesis says that what $T$ produces is exactly what $T$ kills. Then what happens if I apply $T$ once more? Take any $v$. Then $Tv$ is in the range, which is the kernel, so $T(Tv)=0$. That is $T^2=0$, on every vector. This is the core idea. (You could also find it by writing the two sets down, $\{v:Tv=0\}$ and $\{Tv:v\in V\}$, and asking what it means for them to be equal.)
 
-The kernel lives in the **domain** (the left $V$): it is the set of vectors that $T$ sends to $0$. The range lives in the **codomain** (the right $V$): it is the set of everything $T$ produces. These are two different places, and that is the trick of the problem. The condition says that this part of the right-hand $V$ is the same set as that part of the left-hand $V$. Because $T$ maps $V$ to itself, both are subsets of the same space, so they can be equal.
+Now the question that decides the problem: does $T^2=0$ force $T=0$? Try the smallest case. Which $2\times 2$ matrices square to zero? A strictly upper triangular one,
+$$T=\begin{pmatrix}0&1\\0&0\end{pmatrix},\qquad T(x,y)=(y,0).$$
+Its range is the line spanned by $e_1$, and so is its kernel. The hypothesis holds, $T\ne 0$, and so "$T=0$" is not necessarily true.
 
-Now follow a vector. Take any $v\in V$. Then $Tv$ is in the range. But the range is the kernel, so $Tv$ is in the kernel, which means $T$ kills it:
-$$T(Tv)=0.$$
+What about the eigenvalues? If $Tv=\lambda v$ with $v\ne 0$, then $0=T^2v=\lambda^2 v$, so $\lambda=0$. This is Cayley–Hamilton in disguise: $T$ satisfies the polynomial $\lambda^2$, so every eigenvalue is a root of it. And $0$ really is an eigenvalue when $V\ne\{0\}$: if $\operatorname{Ker}T=\{0\}$ then the range is $\{0\}$ too, so $T=0$ and $\operatorname{Ker}T=V\ne\{0\}$, a contradiction.
 
-## Statement (b): true
+## Is that all the hypothesis says?
 
-We just showed $T^2v=0$ for every $v\in V$. So $T^2$ is the zero map. You could also have guessed this by writing the two sets down: $\operatorname{Ker}(T)=\{v:Tv=0\}$ and $\operatorname{Range}(T)=\{Tv:v\in V\}$, and asking what it means for them to be equal. Applying $T$ once more to a range element lands you in zero.
+One more question, which the problem never asks: what does $\operatorname{Range}=\operatorname{Ker}$ say about $\dim V$? By rank–nullity, $\dim V=\dim\operatorname{Ker}T+\dim\operatorname{Range}T=2\dim\operatorname{Ker}T$. So $\dim V$ must be even, and no such $T$ exists on a $3$-dimensional space. Conversely, for every $k$ the block matrix $\begin{pmatrix}0&I_k\\0&0\end{pmatrix}$ on $\mathbb R^{2k}$ has range and kernel both equal to the span of $e_1,\dots,e_k$. I leave the check to you.
 
-## Statements (d) and (c): true
+The matrices to go and meet are the nilpotent ones, $T^k=0$ for some $k$, whose eigenvalues are all zero. The strictly triangular matrices are the model example, and Schur's theorem says every complex square matrix is triangular in a suitable orthonormal basis.
 
-Suppose $Tv=\lambda v$ with $v\neq0$. Apply $T$ again:
-$$0=T^2v=\lambda^2 v,$$
-and since $v\ne0$ we get $\lambda^2=0$, so $\lambda=0$. Every eigenvalue is $0$. This is the same as saying that the polynomial $\lambda^2$ kills $T$, which is the Cayley–Hamilton way of seeing it: the eigenvalues must be roots of any polynomial that $T$ satisfies.
+## The solution, written out
 
-Is $0$ actually an eigenvalue? As long as $V\neq0$, yes. The kernel equals the range, and if the kernel were $\{0\}$ the range would be $\{0\}$ too, which forces $V=\{0\}$ by rank–nullity. So on a non-zero space the kernel is non-zero, and any non-zero vector in it is an eigenvector with eigenvalue $0$.
+Let $v\in V$. Then $Tv\in\operatorname{Range}(T)=\operatorname{Ker}(T)$, so $T(Tv)=0$. Hence $T^2=0$: statement (b) holds.
 
-## Statement (a): not necessarily true
+If $Tv=\lambda v$ with $v\ne0$, then $0=T^2v=\lambda^2v$, so $\lambda=0$: statement (d) holds.
 
-Does $T^2=0$ mean $T=0$? No. Take
-$$T=\begin{pmatrix}0&1\\0&0\end{pmatrix}.$$
-Then $T^2=0$, so $T\ne0$ and yet $T^2=0$. Check the condition: $T$ sends $(x,y)$ to $(y,0)$, so the range is the line spanned by $e_1$, and the kernel (where $y=0$) is also the line spanned by $e_1$. They are equal, and $T\ne0$.
+If $V\ne\{0\}$, then $\operatorname{Ker}T\ne\{0\}$: otherwise $\operatorname{Range}T=\operatorname{Ker}T=\{0\}$, so $T=0$ and $\operatorname{Ker}T=V\ne\{0\}$, a contradiction. A non-zero vector in the kernel is an eigenvector for $0$: statement (c) holds.
 
-So the answer is **(a)**.
+Statement (a) is not forced. For $T=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ on $\mathbb R^2$, $T(x,y)=(y,0)$, so $\operatorname{Range}T=\operatorname{span}(e_1)=\operatorname{Ker}T$, yet $T\ne0$.
 
-## What to take from this
-
-The idea behind the counterexample is the **nilpotent matrix**: a matrix with $A^k=0$ for some $k$. By Cayley–Hamilton, all of its eigenvalues are $0$. The upper or lower triangular matrices with zeros on the diagonal are the standard examples, and they are the first place to look when a problem asks whether $T^2=0$ forces $T=0$.
-
-There is one more thing hiding in this problem. By rank–nullity, $\dim V=\dim\operatorname{Ker}(T)+\dim\operatorname{Range}(T)=2\dim\operatorname{Ker}(T)$, so $\dim V$ must be **even**. A condition like $\operatorname{Range}=\operatorname{Ker}$ can only happen in even dimensions.
-
-If you want to learn from this problem, go and read about nilpotent matrices and about triangular matrices, and think about how you can write a general matrix in terms of triangular pieces.
+Answer: (a).
 
 If you want to practise this idea, try this problem and its relatives on [srijitmath.com](https://srijitmath.com/problems/la-24/).
+
+*Srijit Mukherjee, PhD*

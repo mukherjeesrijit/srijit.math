@@ -1,72 +1,55 @@
 <!-- title: Rank and nullity of an $m\times n$ matrix
-subtitle: IIT 2026, question 32. Four statements about one matrix, and one idea that settles all of them.
+subtitle: IIT 2026, question 32. Four statements about one matrix, and they all ask the same question.
 published: 2026-12-17T04:27:37.316Z
-updated: 2026-12-17T04:27:37.316Z -->
+updated: 2026-12-17T04:37:43.047Z -->
 
 # Rank and nullity of an $m\times n$ matrix
+
+Four statements about one matrix, and no obvious place to begin. So before touching any of them I collected the keywords from the options: $m<n$, $m=n$, $m>n$, nullity, $AX=0$, $A^TA$, $AA^T$, singular. They look jumbled, but they are one question wearing different clothes: *what is the rank of this matrix?* If these words do not wake up the linear algebra part of your mind, this problem is a good place to grow it.
 
 Here is the problem.
 
 > Let $A$ be an $m\times n$ real matrix with non-zero entries. Which of the following statements is/are true?
+> )}
 >
-> 1. If $m<n$, then there is a non-zero $n\times1$ real matrix $X$ with $AX=\mathbf 0$.
-> 2. If $m>n$, then $A^TA$ is a singular matrix.
-> 3. If $n=1$ and $m>1$, then $AA^T$ has nullity $m-1$.
-> 4. If there is an $n\times m$ matrix $B$ with $AB=I_m$ and an $n\times m$ matrix $C$ with $CA=I_n$, then $n=m$.
+> - If $m<n$, then there exists a non-zero $n\times1$ real matrix $X$ such that $AX=\mathbf 0$, where $\mathbf 0$ is the $m\times1$ zero matrix
+>
+> - If $m>n$, then $A^TA$ is a singular matrix
+>
+> - If $n=1$ and $m>1$, then $AA^T$ has nullity $m-1$
+>
+> - If there exists an $n\times m$ matrix $B$ such that $AB=I_m$ and an $n\times m$ matrix $C$ such that $CA=I_n$, then $n=m$
 
-Before solving anything, read the keywords: $m<n$, $m>n$, nullity, $AX=0$, $A^TA$, $AA^T$, singular. They are all jumbled together, and every one of them is a way of asking *what is the rank of this matrix?* If these words do not wake up the linear algebra part of your brain, this problem is a good place to start building it.
+## Chain of thought
 
-## The one idea: rank–nullity
-
-For an $m\times n$ matrix $A$,
+What do I need to know about rank? Statement 1 asks for a non-zero $X$ with $AX=0$, which says exactly that the null space is not $\{0\}$, that is, $\operatorname{nullity}(A)\ge 1$. Nullity and rank are tied together by the rank–nullity theorem,
 $$\operatorname{nullity}(A)+\operatorname{rank}(A)=n,$$
-the number of **columns**. The reason is that the null space and the row space both live in $\mathbb R^n$, they are perpendicular to each other, and together they fill $\mathbb R^n$.
+the number of columns. This is the whole idea of the problem, so I want to see why it is true. Draw $\mathbb R^n$. The null space and the row space both live inside it. A vector $X$ is in the null space precisely when it is perpendicular to every row of $A$, so the two spaces are perpendicular, and together they fill $\mathbb R^n$. Their dimensions add up to $n$. I also need one cap, the rank can never exceed the smaller side, $\operatorname{rank}(A)\le\min(m,n)$, and there are two ways to see it: apply rank–nullity to $A$ and to $A^T$, or just note that the column space lives in $\mathbb R^m$ and the row space in $\mathbb R^n$.
 
-Also, the rank can never be bigger than the smaller side: $\operatorname{rank}(A)\le\min(m,n)$.
+The other statements involve products, $A^TA$, $AA^T$, $AB$, $CA$, so the next question is: what happens to rank when I multiply? Look at $AB$ one column at a time. Each column is a combination of the columns of $A$, so the column space of $AB$ sits inside the column space of $A$ and $\operatorname{rank}(AB)\le\operatorname{rank}(A)$. Do the same for $CA$ one row at a time: its rows are combinations of the rows of $A$, so $\operatorname{rank}(CA)\le\operatorname{rank}(A)$. Multiply on the right, look at columns. Multiply on the left, look at rows. With these two facts, three of the four statements fall in a line each.
 
-## Statement 1: true
+Statement 2 is the odd one. As always I check dimensions first: $A^T$ is $n\times m$, so for $m>n$ the product $A^TA$ is $n\times n$ and its rank is at most $n$, so it *could* be singular, but could is not must. When a bound leaves room for equality, I do not try to prove; I hunt for the smallest counterexample. Take $n=1$, $m=2$, $A=\binom11$. Then $A^TA=(2)$, which is not singular, and the statement is false.
 
-Take $m<n$. Then $\operatorname{rank}(A)\le m<n$, so
-$$\operatorname{nullity}(A)=n-\operatorname{rank}(A)\ge n-m\ge1.$$
-A non-zero nullity means a non-zero $X$ with $AX=0$. Done.
+## When is $A^TA$ singular?
 
-## A small fact we will need twice
+The failure of statement 2 points at a better question. If $A^TAx=0$, then $0=x^TA^TAx=\|Ax\|^2$, so $Ax=0$. Hence $\ker(A^TA)=\ker(A)$ (the inclusion $\ker A\subseteq\ker A^TA$ is immediate; I leave it to you), and $A^TA$ is singular exactly when the columns of $A$ are linearly dependent. For $m>n$ either can happen, which is precisely why statement 2 is not forced.
 
-Write $A$ by its columns, $A=[c_1\ c_2\ \cdots\ c_n]$. Every column of $AB$ is a combination of the columns of $A$. So the column space of $AB$ sits inside the column space of $A$, and
-$$\operatorname{rank}(AB)\le\operatorname{rank}(A).$$
-Same thing on the other side: every row of $CA$ is a combination of the rows of $A$, so
-$$\operatorname{rank}(CA)\le\operatorname{rank}(A).$$
-Multiply on the right: look at columns. Multiply on the left: look at rows.
+Count the rank first. Most statements about a matrix and its products with its transpose answer themselves.
 
-## Statement 2: false
+## The solution, written out
 
-Take $m>n$. The matrix $A^TA$ is $n\times n$, and by the small fact its rank is at most $\operatorname{rank}(A)\le n$. So it *could* be singular, but nothing forces it to be. When the equality can hold, ask for a counterexample.
+Two facts for a real $m\times n$ matrix $A$. (i) $\operatorname{nullity}(A)+\operatorname{rank}(A)=n$, and $\operatorname{rank}(A)\le\min(m,n)$. (ii) Every column of $AB$ is a combination of the columns of $A$, and every row of $CA$ is a combination of the rows of $A$, so $\operatorname{rank}(AB)\le\operatorname{rank}(A)$ and $\operatorname{rank}(CA)\le\operatorname{rank}(A)$.
 
-Try the smallest case, $n=1$, $m=2$:
-$$A=\begin{pmatrix}1\\1\end{pmatrix},\qquad A^TA=\begin{pmatrix}2\end{pmatrix}.$$
-Its determinant is $2\ne0$, so it is not singular. Statement 2 is false.
+(1) True. If $m<n$ then $\operatorname{rank}(A)\le m<n$, so $\operatorname{nullity}(A)\ge n-m\ge 1$, and there is a non-zero $X$ with $AX=0$.
 
-## Statement 3: true
+(2) False. For $A=\binom11$ ($m=2>n=1$), $A^TA=(2)$ is not singular.
 
-Now $n=1$, so $A$ is one non-zero column, and $AA^T$ is an $m\times m$ matrix. Its rank is at most $\operatorname{rank}(A)=1$, and it is not zero (because $A\neq0$), so its rank is exactly $1$. By rank–nullity on an $m\times m$ matrix,
-$$\operatorname{nullity}(AA^T)=m-1.$$
+(3) True. For $n=1$, $A$ is a non-zero column, so $AA^T\ne0$ (a diagonal entry is $a_i^2>0$) and $\operatorname{rank}(AA^T)\le\operatorname{rank}(A)=1$. So $\operatorname{rank}(AA^T)=1$, and since $AA^T$ is $m\times m$, its nullity is $m-1$.
 
-## Statement 4: true
+(4) True. From $AB=I_m$: $m=\operatorname{rank}(AB)\le\operatorname{rank}(A)$. From $CA=I_n$: $n\le\operatorname{rank}(A)$. But $\operatorname{rank}(A)\le\min(m,n)$, so $\max(m,n)\le\min(m,n)$ and $m=n$.
 
-We have $AB=I_m$, so $\operatorname{rank}(AB)=m$, and therefore
-$$m=\operatorname{rank}(AB)\le\operatorname{rank}(A).$$
-We have $CA=I_n$, so $\operatorname{rank}(CA)=n$, and therefore
-$$n\le\operatorname{rank}(A).$$
-But also $\operatorname{rank}(A)\le\min(m,n)$. Put these together: both $m$ and $n$ are at most $\min(m,n)$. If $m\ge n$, this says $m\le n$; if $n\ge m$, it says $n\le m$. Either way $m=n$.
+Answer: statements 1, 3 and 4 are true; statement 2 is false.
 
-So $A$ is square, and having a left inverse and a right inverse is the usual story of an invertible matrix.
+If you want to practise this idea, try this problem and its relatives on [srijitmath.com](https://srijitmath.com/problems/la-42/).
 
-## The answer
-
-Statements **1, 3 and 4** are true; statement **2** is false.
-
-## What to take from this problem
-
-Everything came from two facts: $\operatorname{rank}+\operatorname{nullity}=n$ and $\operatorname{rank}(AB)\le\operatorname{rank}(A)$ (and the same for $CA$). The problem is really a revision of the fundamental subspaces: column space, row space and null space. Whenever you see a pile of statements about a matrix and its products with its transpose, count the rank first. Most of the statements answer themselves.
-
-If you want to practise this idea, try the problems on rank and nullity on [srijitmath.com](https://srijitmath.com/problems/la-42/).
+*Srijit Mukherjee, PhD*

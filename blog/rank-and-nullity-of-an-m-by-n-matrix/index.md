@@ -50,5 +50,3 @@ Two facts for a real $m\times n$ matrix $A$. (i) $\operatorname{nullity}(A)+\ope
 Answer: statements (a), (c) and (d) are true; statement (b) is false.
 
 If you want to practise this idea, try this problem and its relatives on [srijitmath.com](https://srijitmath.com/problems/la-42/).
-
-*Srijit Mukherjee, PhD*

@@ -48,5 +48,3 @@ Statement (a) is not forced. For $T=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ on $\m
 Answer: (a).
 
 If you want to practise this idea, try this problem and its relatives on [srijitmath.com](https://srijitmath.com/problems/la-24/).
-
-*Srijit Mukherjee, PhD*

@@ -34,6 +34,7 @@ main { max-width: 760px; margin: 0 auto; padding: 48px 20px 160px; }
 
 /* the editor, in the same type as the published post */
 #editor { margin-top: 28px; }
+#tutprev { display: block; width: 100%; height: calc(100vh - 70px); border: 0; background: #fff; }
 #problem { margin-top: 24px; padding: 16px 20px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 18px; line-height: 1.6; }
 #problem .plabel { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
 #problem p { margin: 0 0 .6em; } #problem p:last-child { margin-bottom: 0; }
@@ -102,7 +103,7 @@ body[data-view="gate"] .bar > :not(.back) { display: none; }
   <a class="back" href="/blog/">← Blog</a>
   <span class="info"><a class="muted" href="#" style="text-decoration:none">All posts</a><span class="edit-only">·</span><span id="status" class="edit-only"></span><span class="edit-only">·</span><span id="words" class="edit-only"></span></span>
   <span class="spacer"></span>
-  <div class="seg edit-only"><button type="button" data-view="write" class="on">Write</button><button type="button" data-view="preview">Preview</button><button type="button" data-view="markdown">Markdown</button></div>
+  <div class="seg edit-only"><button type="button" data-view="write" class="on">Write</button><button type="button" data-view="preview">Preview</button></div>
   <div class="more edit-only"><button type="button" id="more" aria-label="More">⋯</button>
     <div id="menu" hidden><a id="view" href="#" target="_blank" rel="noopener" hidden>View the post ↗</a><button type="button" id="unpublish" hidden>Unpublish</button><button type="button" id="delete" hidden>Delete draft</button></div></div>
   <button type="button" class="btn edit-only" id="publish">Publish</button>
@@ -117,7 +118,7 @@ body[data-view="gate"] .bar > :not(.back) { display: none; }
     <div id="editor"></div>
   </section>
   <article id="preview" class="edit-only" hidden></article>
-  <pre id="source" class="edit-only" hidden></pre>
+  <iframe id="tutprev" class="edit-only" title="Tutorial preview" hidden></iframe>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>

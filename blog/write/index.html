@@ -34,6 +34,9 @@ main { max-width: 760px; margin: 0 auto; padding: 48px 20px 160px; }
 
 /* the editor, in the same type as the published post */
 #editor { margin-top: 28px; }
+#problem { margin-top: 24px; padding: 16px 20px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 18px; line-height: 1.6; }
+#problem .plabel { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+#problem p { margin: 0 0 .6em; } #problem p:last-child { margin-bottom: 0; }
 .milkdown {
   --crepe-color-background: #ffffff; --crepe-color-on-background: #0b0b0c;
   --crepe-color-surface: #f6f6f7; --crepe-color-surface-low: #fafafa; --crepe-color-on-surface: #0b0b0c;
@@ -110,6 +113,7 @@ body[data-view="gate"] .bar > :not(.back) { display: none; }
   <section id="write">
     <textarea id="title" class="field" rows="1" placeholder="Post title"></textarea>
     <textarea id="subtitle" class="field" rows="1" placeholder="A subtitle (optional)"></textarea>
+    <aside id="problem" hidden></aside>
     <div id="editor"></div>
   </section>
   <article id="preview" class="edit-only" hidden></article>

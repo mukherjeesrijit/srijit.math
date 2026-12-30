@@ -781,8 +781,15 @@
 
   // -- Srijit's tutorial videos: which problems have one; add, change or remove a link ------------------------
   async function videoManager(box) {
-    let list;
-    try { list = (await call("GET", "/videos")).problems; }
+    let list, names = []; // the linked problems from the Worker; every name from the site's own list
+    try {
+      const [linked, topics] = await Promise.all([call("GET", "/videos"),
+        fetch("/static/topics.json?v=" + ((window.COHORT || {}).v || "")).then((r) => r.json())]);
+      list = linked.problems;
+      const have = new Set(list.map((p) => p.slug));
+      names = topics.flatMap((t) => t.items).filter((i) => !have.has(i.slug)).map((i) => ({ slug: i.slug, title: i.title, url: "" }));
+      list = list.concat(names);
+    }
     catch (e) { box.innerHTML = '<h2>Tutorial videos</h2><p class="soon">Couldn\'t load. Please reload the page.</p>'; return; }
     const label = (p) => `${p.title} (${p.slug})`;
     const paint = () => {

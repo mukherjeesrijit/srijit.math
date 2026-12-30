@@ -72,3 +72,47 @@ html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -w
 }
 @media (max-width: 340px) { .feedtop { padding: 8px 4px; } .feedtop .brand { font-size: 10.5px; } .tabs a { padding: 6px 3px; font-size: 11.5px; }
   .me b, .who-top .bellbtn, .who-top .msgbtn { width: 27px; height: 27px; } }
+/* the pill switches (Easy | Hard, Sort, Cards) and quiet text; cohort.css styles only the link switches */
+.feed .seg, .topics .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--soft); }
+.feed .seg button, .topics .seg button { border: 0; background: none; padding: 5px 13px; border-radius: 999px; font-size: 14px; color: var(--muted); }
+.feed .seg button[aria-pressed="true"], .topics .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.feed .muted, .topics .muted, .fpost .muted { color: var(--muted); font-size: 13px; }
+.feed .linkish, .fpost .linkish { border: 0; background: none; padding: 0; font-weight: 600; font-size: inherit; color: var(--muted); }
+.fpost .bubble .more, .feed .bubble .more { color: var(--accent); font-size: 13px; }
+/* your initial: the total of new messages and notifications; a tap shows Profile, Messages, Notifications */
+.account { position: relative; display: flex; }
+.account .badge { position: absolute; top: -5px; left: 24px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; pointer-events: none; }
+.account .badge[hidden], .account-menu[hidden] { display: none; }
+.account-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 6; width: min(320px, calc(100vw - 16px)); max-height: 75vh; overflow-y: auto; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+.account-menu > a, .account-menu .bellbtn { display: flex; align-items: center; gap: 12px; width: 100% !important; height: 46px !important; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-decoration: none; font-size: 16px !important; font-weight: 600; text-align: left; position: static; }
+.account-menu > a:hover, .account-menu .bellbtn:hover { background: var(--soft); }
+.account-menu .label { flex: 1; }
+.account-menu .dot { position: static; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+.account-menu .dot[hidden] { display: none; }
+.account-menu .bell { display: block; position: static; }
+.account-menu .notes { position: static; width: auto; max-height: 50vh; margin-top: 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.account-menu .notes[hidden] { display: none; }
+/* phones: "Solve / Mathematics." on two lines, at a readable size (💬 and 🔔 are under your initial now) */
+@media (max-width: 760px) { .feedtop .brand { white-space: normal; width: min-content; font-size: 15px; line-height: 1.15; }
+  .tabs a { padding: 8px 10px; font-size: 14px; } .who-top .enrol { font-size: 14px; } .me b { width: 34px; height: 34px; font-size: 14px; } .account .badge { left: 22px; } }
+@media (max-width: 340px) { .feedtop .brand { font-size: 13px; } .tabs a { padding: 7px 7px; font-size: 13px; } }
+/* the landing page: what it is, and the join card beside it (stacked on a phone) */
+.landing { max-width: 1040px; margin: 0 auto; padding: 10vh 24px 72px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(300px, 380px); gap: 24px 56px; align-items: center; }
+.landing h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.04; letter-spacing: -.04em; font-weight: 800; margin: 0 0 20px; }
+.landing .sub { font-size: 19px; line-height: 1.55; color: var(--muted); margin: 0; }
+.landing .proof { margin: 22px 0 0; }
+.joincard { border: 1px solid var(--line); border-radius: 18px; padding: 24px; box-shadow: 0 14px 44px rgba(0,0,0,.09); text-align: center; }
+.joincard h2 { margin: 0 0 16px; font-size: 22px; }
+.joincard [data-gbtn] { min-height: 44px; display: grid; justify-content: center; }
+.joincard .why { color: var(--muted); font-size: 15px; margin: 16px 0 0; }
+.joincard .alt { border-top: 1px solid var(--line); margin: 18px 0 0; padding-top: 14px; }
+.landing .links-row { grid-column: 1 / -1; justify-content: center; font-size: 14px; margin-top: 24px; }
+@media (max-width: 760px) {
+  .landing { grid-template-columns: minmax(0, 1fr); padding: 28px 16px 56px; text-align: center; gap: 20px; }
+  .landing h1 { font-size: 40px; margin-bottom: 12px; } .landing .sub { font-size: 16px; } .landing .proof { margin-top: 12px; }
+}
+.landing h1 .nw { white-space: nowrap; }
+.account .badge { left: 20px; }
+@media (max-width: 760px) { .feedtop { padding-right: 12px; } .account .badge { left: 19px; } }
+@media (max-width: 420px) { .fcard.fcard .act.read { display: none; } } /* one row under each card: the title opens it */
+@media (max-width: 340px) { .feedtop { padding-right: 12px; } .account .badge { left: 14px; } }

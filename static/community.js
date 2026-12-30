@@ -728,6 +728,37 @@
     });
     document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) { list.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
     check(); // every 2 min, only while the tab is in view
+    if ((window.COHORT || {}).feed) accountMenu(top, chat, wrap);
+  }
+  // The feed look: 💬 and 🔔 live under your initial. It carries the total; a tap shows Profile, Messages and
+  // Notifications, each with its own number. The bell and 💬 work as before, only their place changed.
+  function accountMenu(top, chat, bell) {
+    const me_ = top.querySelector(".me");
+    if (!me_) return;
+    const holder = Object.assign(document.createElement("div"), { className: "account" });
+    const badge = Object.assign(document.createElement("span"), { className: "badge", hidden: true });
+    const menu = Object.assign(document.createElement("div"), { className: "account-menu", hidden: true });
+    const profile = Object.assign(document.createElement("a"), { href: "/dashboard/", innerHTML: "👤<span class=\"label\">Profile</span>" });
+    me_.before(holder);
+    holder.append(me_, badge, menu);
+    chat.insertAdjacentHTML("beforeend", '<span class="label">Messages</span>');
+    bell.querySelector(".bellbtn").insertAdjacentHTML("beforeend", '<span class="label">Notifications</span>');
+    menu.append(profile, chat, bell);
+    const dots = [chat.querySelector(".dot"), bell.querySelector(".dot")];
+    const total = () => {
+      const shown = dots.filter((d) => !d.hidden).map((d) => d.textContent);
+      const n = shown.reduce((t, x) => t + (parseInt(x, 10) || 0), 0);
+      badge.hidden = !n;
+      badge.textContent = n > 9 || shown.includes("9+") ? "9+" : n;
+      me_.setAttribute("aria-label", n ? `Dashboard, ${badge.textContent} new` : "Dashboard");
+    };
+    dots.forEach((d) => new MutationObserver(total).observe(d, { attributes: true, childList: true }));
+    total();
+    me_.setAttribute("aria-expanded", "false");
+    const show = (open) => { menu.hidden = !open; me_.setAttribute("aria-expanded", String(open)); };
+    me_.addEventListener("click", (e) => { e.preventDefault(); show(menu.hidden); });
+    document.addEventListener("click", (e) => { if (!holder.contains(e.target) && e.target.isConnected) show(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") show(false); });
   }
   // your name at the top opens your profile
   function nameToProfile() {

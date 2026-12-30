@@ -71,7 +71,7 @@
   function loadGoogle() {
     if (googleScript || !GOOGLE || (window.google && window.google.accounts)) return;
     googleScript = Object.assign(document.createElement("script"), { src: "https://accounts.google.com/gsi/client", async: true });
-    googleScript.onload = () => { if (!modal.hidden && !googleReady) askToEnrol(); }; // the button appears as soon as it can
+    googleScript.onload = () => { if (!modal.hidden && !googleReady) askToEnrol(); landingButton(); }; // the buttons appear as soon as they can
     document.head.appendChild(googleScript);
   }
   function onGoogle(resp) {
@@ -81,6 +81,17 @@
       keep(d); modal.hidden = true; location.reload(); // every part of the page redraws signed in
     }).catch(() => toast("Couldn't reach the server. Please try again."));
   }
+  // the landing page's own "Continue with Google", in its join card
+  const inline = document.querySelector("[data-gbtn]");
+  function landingButton() {
+    if (!inline || inline.dataset.done || !(CF && GOOGLE && window.google && window.google.accounts)) return;
+    if (!googleReady) askToEnrol(), (modal.hidden = true); // sets Google up once, without showing the popup
+    inline.dataset.done = "1";
+    inline.innerHTML = "";
+    window.google.accounts.id.renderButton(inline, { theme: "outline", size: "large", text: "continue_with", shape: "pill",
+      width: Math.min(300, inline.clientWidth || 300) });
+  }
+  if (inline) inline.querySelector("[data-join-now]").onclick = () => askToEnrol();
   function askToEnrol() {
     modal.hidden = false;
     if (!(CF && GOOGLE && window.google && window.google.accounts)) {

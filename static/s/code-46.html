@@ -1,0 +1,15 @@
+<p>In the code fragment below, \texttt{start} and \texttt{end} are integer values and \texttt{prime(x)} is a function that returns \texttt{True} if \texttt{x} is a prime number and \texttt{False} otherwise.</p>
+<pre class="code"><code>i = 0;
+j = 0;
+k = 0;
+for m = start to end {
+  if prime(m) == True {
+     i = i + 1;
+     # Statement 1
+  }else{
+     j = j - 1 ;
+     # Statement 2
+  }
+}</code></pre>
+<p>We wish to maintain the invariant \texttt{k == i - j} after each iteration of the \texttt{for} loop. What should we insert at \texttt{Statement 1} and \texttt{Statement 2}?</p>
+<ol class="opts"><li><span class="opt">(a)</span> Statement 1: \texttt{k = k + 1} and Statement 2: \texttt{k = k + 1}</li><li><span class="opt">(b)</span> Statement 1: \texttt{k = k + 1} and Statement 2: \texttt{k = k - 1}</li><li><span class="opt">(c)</span> Statement 1: \texttt{k = k - 1} and Statement 2: \texttt{k = k + 1}</li><li><span class="opt">(d)</span> Statement 1: \texttt{k = k - 1} and Statement 2: \texttt{k = k - 1}</li></ol>

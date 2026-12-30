@@ -71,6 +71,9 @@
          ${style === "problem" ? '<div class="statement" hidden></div>' : ""}<div class="excerpt${style === "compact" ? " short" : ""}"><div>${md(p.body)}</div></div>
          <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button><a class="act read" href="/feed/#post-${p.id}">Read →</a></div>
          <div class="cbox" hidden></div>`;
+    if (!full) el.onclick = (e) => { // anywhere on the card opens the post (its buttons, links and comments keep their own job)
+      if (!e.target.closest("a, button, form, .cbox") && !String(getSelection())) location.href = "/feed/#post-" + p.id;
+    };
     const st = el.querySelector(".statement");
     if (st) statement(st, p.problem);
     math(el);

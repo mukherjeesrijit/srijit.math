@@ -822,7 +822,7 @@
           <a class="btn ghost small" href="/leaderboard/">Leaderboard</a>
           <a class="btn ghost small" href="https://srijitmukherjee.com/" target="_blank" rel="noopener">About Teacher</a>
           ${p.mine && (window.COHORT || {}).feed ? `<button type="button" class="btn ghost small" data-signout>Sign out</button>` : ""}
-          ${p.mine && p.owner && (window.COHORT || {}).feed ? `<a class="btn ghost small" href="/blog/write/">Write a blog post</a>` : ""}</p>
+          </p>
         <h2>Solved</h2>
         ${d.solved.length ? `<div class="solved">${d.solved.map((s) => `<a class="scard" href="${s.id && (window.COHORT || {}).feed ? `/feed/#post-${s.id}` : `${PAGES}${encodeURIComponent(s.problem)}/${s.id ? `#post-${s.id}` : ""}`}">
             <span class="mod">${s.module ? `${esc(s.module)} · ${s.lesson}.${s.n}` : "Practice"}</span><b>${esc(s.title)}</b>

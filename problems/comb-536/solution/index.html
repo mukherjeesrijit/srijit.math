@@ -18,11 +18,24 @@
 <div class="statement-box" data-guard><p>In New York City, there is a select group of hedge fund managers that cherish any opportunity they get to travel. As a result, they often fly from state to state to conduct business meetings and other managerial activities.</p>
 <p>Given a table of flights that the managers took, find the second flight with the largest travel duration between each pair of cities. Order the flights by the flight id in ascending order.
 Note: For any two cities A and B, (takeoff_location=A, arrival_location=B) and (takeoff_location=B, arrival_location=A) are counted as the same pair of cities.</p>
-<p>Example Output</p>
-<div class="tbl"><table><tr><td>id</td><td>takeoff_location</td><td>arrival_location</td><td>flight_start</td><td>flight_end</td></tr><tr><td>1</td><td>New York City</td><td>Boston</td><td>2023-05-01T12:00:00</td><td>2023-05-01T16:00:00</td></tr><tr><td>2</td><td>Seattle</td><td>San Francisco</td><td>2023-05-03T1:00:00</td><td>2023-05-05T6:00:00</td></tr><tr><td>3</td><td>Orlando</td><td>Boston</td><td>2023-05-05T18:00:00</td><td>2023-05-05T22:00:00</td></tr></table></div>
+<p>Example Output
+$$\begin{array}{cccc}
+\text{id} &amp; \text{takeoff_location} &amp; \text{arrival_location} &amp; \text{flight_start} &amp; \text{flight_end} \\
+\text{1} &amp; \text{New York City} &amp; \text{Boston} &amp; \text{2023-05-01T12:00:00} &amp; \text{2023-05-01T16:00:00} \\
+\text{2} &amp; \text{Seattle} &amp; \text{San Francisco} &amp; \text{2023-05-03T1:00:00} &amp; \text{2023-05-05T6:00:00} \\
+\text{3} &amp; \text{Orlando} &amp; \text{Boston} &amp; \text{2023-05-05T18:00:00} &amp; \text{2023-05-05T22:00:00} \\
+\end{array}$$</p>
 <p>Input Tables</p>
-<p>flights</p>
-<div class="tbl"><table><tr><td>Column Name</td><td>Data Type</td></tr><tr><td>id</td><td>bigint</td></tr><tr><td>takeoff_location</td><td>text</td></tr><tr><td>arrival_location</td><td>text</td></tr><tr><td>plane_id</td><td>bigint</td></tr><tr><td>flight_start</td><td>datetime</td></tr><tr><td>flight_end</td><td>datetime</td></tr></table></div></div>
+<p>flights
+$$\begin{array}{lll}
+\text{Column Name} &amp; \text{Data Type} \\
+\text{id} &amp; \text{bigint} \\
+\text{takeoff_location} &amp; \text{text} \\
+\text{arrival_location} &amp; \text{text} \\
+\text{plane_id} &amp; \text{bigint} \\
+\text{flight_start} &amp; \text{datetime} \\
+\text{flight_end} &amp; \text{datetime} \\
+\end{array}$$</p></div>
 <div class="tut-body"><p class="soon">Loading…</p></div></article></main>
 <div class="modal" hidden><div class="card">
 <div class="google"><h2 data-join>Join 3,700+ members</h2>

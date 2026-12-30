@@ -1,6 +1,15 @@
 <p>Write a SQL query to find the trader who bought and sold the most META stock in the past 30 days. Allow for ties and return the answer ordered by total transactions in descending order.</p>
 <p>You are given the following table called \texttt{transactions_table}:</p>
-<div class="tbl"><table><tr class="tb-top"><td class="tb-bar">Column Name</td><td class="tb-bar">Data Type</td></tr><tr class="tb-top"><td class="tb-bar">transaction_date</td><td class="tb-bar">datetime</td></tr><tr><td class="tb-bar">stock_symbol</td><td class="tb-bar">text</td></tr><tr><td class="tb-bar">buyer_id</td><td class="tb-bar">bigint</td></tr><tr><td class="tb-bar">seller_id</td><td class="tb-bar">bigint</td></tr><tr><td class="tb-bar">transaction_id</td><td class="tb-bar">bigint</td></tr><tr><td class="tb-bar">purchase_price</td><td class="tb-bar">float</td></tr></table></div>
+<p>$$\begin{array}{|l|l|}
+\hline \text{Column Name} &amp; \text{Data Type} \\
+\hline \text{transaction_date} &amp; \text{datetime} \\
+\text{stock_symbol} &amp; \text{text} \\
+\text{buyer_id} &amp; \text{bigint} \\
+\text{seller_id} &amp; \text{bigint} \\
+\text{transaction_id} &amp; \text{bigint} \\
+\text{purchase_price} &amp; \text{float} \\
+\hline 
+\end{array}$$</p>
 <p>Here is an example of how the output should look:</p>
 <p>trader_id &amp; transactions \\
 12345 &amp; 85 \\

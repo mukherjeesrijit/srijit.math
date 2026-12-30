@@ -228,8 +228,8 @@
       const shown = t.items.filter((i) => i.level === level);
       let section = "";
       topicsBox.innerHTML = `<div class="pickrow"><label class="topic"><select aria-label="Topic">${lists.map((l) => `<option value="${l.key}"${l === t ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select></label>
-        <div class="seg">${["easy", "hard"].map((v) => `<button type="button" data-level="${v}" aria-pressed="${v === level}">${v === "easy" ? "Easy" : "Hard"}</button>`).join("")}</div></div>
-        <p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}${t.notes ? ` · <a href="/topic-notes/${t.key}/">Notes</a>` : ""}</p>
+        <div class="seg">${["easy", "hard"].map((v) => `<button type="button" data-level="${v}" aria-pressed="${v === level}">${v === "easy" ? "Easy" : "Hard"}</button>`).join("")}${t.notes ? `<a href="/topic-notes/${t.key}/">Notes</a>` : ""}</div></div>
+        <p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}</p>
         ${shown.map((i) => `${i.section === section ? "" : `<h3>${esc((section = i.section))}</h3>`}<a class="prow" href="${url(i.slug)}"><span class="done">${solved.has(i.slug) ? "✓" : ""}</span><b>${esc(i.title)}</b></a>`).join("")}`;
       topicsBox.querySelector("select").onchange = (e) => { store.set("topic", e.target.value); paint(); };
       topicsBox.querySelector(".seg").onclick = (e) => { const v = e.target.dataset.level; if (v) { store.set("topic_level", v); paint(); } };

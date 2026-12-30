@@ -140,3 +140,14 @@ html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -w
 .feedtop { grid-template-columns: 1fr auto 1fr; justify-content: stretch; }
 .feedtop .brand { justify-self: start; }
 .feedtop .tabs { justify-self: center; }
+/* topics: a smaller dropdown, and Notes beside Easy | Hard */
+.topics .pickrow { display: flex; align-items: center; gap: 8px; }
+.pickrow .topic { flex: 0 1 auto; }
+.pickrow .topic select { min-height: 36px; font-size: 15px; font-weight: 700; padding: 0 30px 0 12px; border-radius: 10px; }
+.pickrow .topic::after { right: 12px; width: 6px; height: 6px; margin-top: -5px; }
+.topics .seg a { padding: 5px 13px; border-radius: 999px; font-size: 14px; color: var(--muted); text-decoration: none; }
+@media (max-width: 760px) { .pickrow .topic { flex: 1; min-width: 0; } .topics .seg button, .topics .seg a { padding: 5px 10px; font-size: 13px; } .pickrow .topic select { font-size: 14px; } }
+.landing .lead .sub { font-size: 24px; font-weight: 600; }
+/* the home page says Solve Mathematics itself (its place in the bar is kept, so the tabs stay centred) */
+body:has(main[data-landing]) .feedtop .brand { visibility: hidden; }
+@media (max-width: 760px) { .feedtop { padding-left: 12px; padding-right: 12px; } }

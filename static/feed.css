@@ -83,7 +83,7 @@ html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -w
 .account { position: relative; display: flex; }
 .account .badge { position: absolute; top: -5px; left: 24px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; pointer-events: none; }
 .account .badge[hidden], .account-menu[hidden] { display: none; }
-.account-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 6; width: min(320px, calc(100vw - 16px)); max-height: 75vh; overflow-y: auto; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.14); }
+.account-menu { position: absolute; right: 0; top: calc(100% + 10px); z-index: 6; width: max-content; min-width: 190px; max-width: calc(100vw - 16px); max-height: 75vh; overflow-y: auto; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.14); }
 .account-menu > a, .account-menu .bellbtn { display: flex; align-items: center; gap: 12px; width: 100% !important; height: 46px !important; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); text-decoration: none; font-size: 16px !important; font-weight: 600; text-align: left; position: static; }
 .account-menu > a:hover, .account-menu .bellbtn:hover { background: var(--soft); }
 .account-menu .label { flex: 1; }
@@ -116,3 +116,21 @@ html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -w
 @media (max-width: 760px) { .feedtop { padding-right: 12px; } .account .badge { left: 19px; } }
 @media (max-width: 420px) { .fcard.fcard .act.read { display: none; } } /* one row under each card: the title opens it */
 @media (max-width: 340px) { .feedtop { padding-right: 12px; } .account .badge { left: 14px; } }
+/* a problem's page: one column; the sidebar and the level switch stay in the page, unshown */
+.onecol .side, .onecol .levels { display: none !important; }
+.onecol .wrap { display: block; }
+.onecol main.cohort { max-width: 720px; margin: 0 auto; padding: 20px 16px 96px; }
+.onecol .crumb a { text-decoration: none; color: var(--accent); }
+.onecol .actions { align-items: center; }
+.onecol .actions [data-gate="solve"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sols-head { font-size: 20px; margin: 28px 0 12px; }
+.feed.sols { padding: 0; max-width: none; }
+.sols .chead { margin-bottom: 6px; }
+.grading { display: grid; gap: 8px; margin-top: 12px; }
+.grading textarea { font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 12px; padding: .5em .8em; }
+.grading button { justify-self: start; }
+.topics .muted a { color: var(--accent); font-weight: 600; }
+.account-menu .dot { order: 2; } .account-menu .label { white-space: nowrap; }
+.notes-page a { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 15px; line-height: 1.45; }
+.notes-page a.new { background: var(--accent-soft); border-radius: 10px; }
+.notes-page time { color: var(--muted); font-size: 12px; }

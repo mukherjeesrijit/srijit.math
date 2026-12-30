@@ -497,9 +497,10 @@
       if (!API) return toast("Posting opens soon.");
       const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true;
       try {
-        if (mySolution) await call("PATCH", `/posts/${mySolution.id}`, { body: ta.value });
-        else await call("POST", "/posts", { problem: solveBox.dataset.solve, kind: "solution", body: ta.value });
+        const sent = mySolution ? await call("PATCH", `/posts/${mySolution.id}`, { body: ta.value })
+          : await call("POST", "/posts", { problem: solveBox.dataset.solve, kind: "solution", body: ta.value });
         store.set(key, null);
+        if ((window.COHORT || {}).feed) { location.href = "/feed/#post-" + (mySolution ? mySolution.id : sent.id); return; } // read it as a post
         toast(mySolution ? "Your solution is updated." : "Posted. Thanks for sharing it.");
         sort = "new"; syncSort(); await loadThread(); openTalk(true);
       } catch (err) { failed(err); } finally { btn.disabled = false; }
@@ -643,7 +644,8 @@
       note.hidden = false; note.textContent = `You posted your solution ${ago(mySolution.created)}. Edit it here and save.`;
       btn.textContent = "Save changes";
       if (!store.get("solve_draft_" + solveBox.dataset.solve)) { ta.value = mySolution.body; ta.dispatchEvent(new Event("input")); }
-    } else { note.hidden = true; btn.textContent = "Post to the discussion"; }
+    } else { note.hidden = true; btn.textContent = (window.COHORT || {}).feed ? "Publish" : "Post to the discussion"; }
+    if ((window.COHORT || {}).feed && solveBtn && !(me && me.owner)) solveBtn.textContent = mySolution ? "Edit your solution" : "Write your solution";
   }
   async function startSolve() {
     if (!solveBox) return;
@@ -655,7 +657,7 @@
   // -- the sidebar: how many posts each problem has --------------------------------------------------------
   function sidebarCounts() {
     const links = document.querySelectorAll(".side li a");
-    if (!links.length) return;
+    if (!links.length || (window.COHORT || {}).feed) return; // the feed look has no sidebar to count for
     hello("counts", () => call("GET", "/counts")).then((d) => {
       links.forEach((a) => {
         const slug = a.getAttribute("href").split("/").filter(Boolean).pop(), n = d.counts[slug];
@@ -696,21 +698,21 @@
     // then asks only for the items newer than the ones it has (?since=), which the Worker marks seen as it sends them.
     const key = "bell_" + (me && me.id);
     let items = store.get(key) || null;
-    const paint = (list_) => {
+    const paint = (list_, into = list) => {
       const link = (n) => (n.type === "message" ? `/messages/${me && me.owner ? `#u${n.from_user}` : ""}`
-        : `${PAGES}${encodeURIComponent(n.problem || "")}/#post-${n.post_id}`);
-      list.innerHTML = list_.length ? list_.map((n) => `<a class="${n.seen ? "" : "new"}" href="${link(n)}">
+        : (window.COHORT || {}).feed ? `/feed/#post-${n.post_id}` : `${PAGES}${encodeURIComponent(n.problem || "")}/#post-${n.post_id}`);
+      into.innerHTML = list_.length ? list_.map((n) => `<a class="${n.seen ? "" : "new"}" href="${link(n)}">
           <span>${noteText(n)}</span><time>${ago(n.created)}</time></a>`).join("")
         : `<p class="muted">Nothing yet. Claps, grades and replies show up here.</p>`;
-      math(list);
+      math(into);
     };
-    const load = async () => {
+    const load = async (into) => {
       const since = items && items.length ? Math.max(...items.map((n) => n.created)) : 0;
       const d = await call("GET", "/notifications" + (since ? "?since=" + since : ""));
       const byId = new Map((items || []).map((n) => [n.id, { ...n, seen: 1 }])); // what it had: seen now
       d.items.forEach((n) => byId.set(n.id, n)); // new ones, and a clap item that came again, replace theirs
       const all = [...byId.values()].sort((a, b) => b.created - a.created).slice(0, 30);
-      paint(all);
+      paint(all, into || list);
       items = all.map((n) => ({ ...n, seen: 1 })); store.set(key, items);
       dot.hidden = true;
     };
@@ -728,7 +730,16 @@
     });
     document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) { list.hidden = true; btn.setAttribute("aria-expanded", "false"); } });
     check(); // every 2 min, only while the tab is in view
-    if ((window.COHORT || {}).feed) accountMenu(top, chat, wrap);
+    if ((window.COHORT || {}).feed) {
+      accountMenu(top, chat, wrap);
+      const page = document.querySelector("[data-notifications]"); // /notifications/: the same list, on a page of its own
+      if (page) {
+        page.innerHTML = `<h1>Notifications</h1><div class="notes-page"><p class="muted">Loading…</p></div>`;
+        const into = page.querySelector(".notes-page");
+        if (items) paint(items, into); // what this browser has, at once; then what's newer
+        load(into).catch(() => { if (!items) into.innerHTML = `<p class="muted">Couldn't load. Please reload the page.</p>`; });
+      }
+    }
   }
   // The feed look: 💬 and 🔔 live under your initial. It carries the total; a tap shows Profile, Messages and
   // Notifications, each with its own number. The bell and 💬 work as before, only their place changed.
@@ -742,9 +753,11 @@
     me_.before(holder);
     holder.append(me_, badge, menu);
     chat.insertAdjacentHTML("beforeend", '<span class="label">Messages</span>');
-    bell.querySelector(".bellbtn").insertAdjacentHTML("beforeend", '<span class="label">Notifications</span>');
-    menu.append(profile, chat, bell);
-    const dots = [chat.querySelector(".dot"), bell.querySelector(".dot")];
+    const alerts = Object.assign(document.createElement("a"), { href: "/notifications/", className: "alerts", innerHTML: '🔔<span class="label">Notifications</span>' });
+    alerts.append(bell.querySelector(".dot")); // the bell's own number, moved onto this link
+    bell.remove();
+    menu.append(profile, chat, alerts);
+    const dots = [chat.querySelector(".dot"), alerts.querySelector(".dot")];
     const total = () => {
       const shown = dots.filter((d) => !d.hidden).map((d) => d.textContent);
       const n = shown.reduce((t, x) => t + (parseInt(x, 10) || 0), 0);

@@ -108,13 +108,14 @@
     }
   }
   // A problem, a tutorial and the feed are for members (CFG.feed): signed out, the page stays blurred behind the popup
-  const members = CFG.feed && !!document.querySelector("[data-gate], [data-tutorial], [data-feed]");
+  const members = CFG.feed && !!document.querySelector("[data-gate], [data-tutorial], [data-feed], [data-notifications]");
   function gate() {
     if (!members || token) return;
     document.documentElement.classList.add("gated");
     document.querySelector("main").inert = true;
     askToEnrol();
   }
+  if (CFG.feed && document.querySelector("[data-solutions]")) window.addEventListener("hashchange", () => { if (/^#post-\d+$/.test(location.hash)) location.href = "/feed/" + location.hash; });
   if (CFG.feed) {
     const join = modal.querySelector("[data-join]"), seen = Number((store.get("home_proof") || {}).learners) || 0;
     const built = join ? Number(join.textContent.replace(/\D/g, "")) : 0;
@@ -186,7 +187,7 @@
   const talk = document.querySelector("[data-talk]");
   if (enrolled || ticker) want.push("stats");
   if (talk) want.push("counts"); // the sidebar's cached counts: their total is the "discussions" number
-  if (document.querySelector(".side li a")) want.push("counts");
+  if (document.querySelector(".side li a") && !CFG.feed) want.push("counts");
   if (document.querySelector("[data-recent]")) want.push("recent");
   if (document.querySelector("[data-more], [data-path], [data-stuck]")) want.push("path"); // what I've solved, my grades, "Stuck?"
   const profileBox = document.querySelector("[data-profile]");
@@ -199,6 +200,8 @@
   const onePost = document.querySelector("[data-feed]") && location.hash.match(/^#post-(\d+)$/);
   if (document.querySelector("[data-feed]") && token) want.push(onePost ? "post" : "feed");
   if (onTopics && token) want.push("profile");
+  const solutions = document.querySelector("[data-solutions]"); // a problem page's solutions come with its one request
+  if (solutions && token) want.push("feed");
   // 💬: the conversation on the messages page, only what's newer than the last message this browser kept (community.js)
   let chatU, chatAfter;
   if (document.querySelector("[data-messages]") && token && me) {
@@ -214,7 +217,7 @@
   const visible = document.prerendering ? new Promise((r) => document.addEventListener("prerenderingchange", r, { once: true }))
     : Promise.resolve();
   const hello = !CF || (!token && !want.length && !discuss) ? Promise.resolve(null) : visible.then(() => cf("/hello", { want,
-      problem: discuss ? discuss.dataset.discuss : undefined, u: profileBox ? location.hash.slice(1) || "me" : onTopics ? "me" : undefined, feed_sort: store.get("feed_sort") || "new", post_id: onePost ? onePost[1] : undefined,
+      problem: discuss ? discuss.dataset.discuss : undefined, u: profileBox ? location.hash.slice(1) || "me" : onTopics ? "me" : undefined, feed_sort: store.get("feed_sort") || "new", post_id: onePost ? onePost[1] : undefined, feed_problem: solutions ? solutions.dataset.solutions : undefined,
       chat_u: chatU, chat_after: chatAfter, blog_post: blogPost ? blogPost.dataset.love : undefined }, true))
     .then((d) => { if (d.ok && token && !d.signedIn) clear(); return d.ok ? d : null; }) // a sign-in that has run out
     .catch(() => null);

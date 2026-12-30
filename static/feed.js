@@ -3,7 +3,8 @@
 (function () {
   const CFG = window.COHORT || {}, API = CFG.community, auth = window.srijitAuth;
   const feedBox = document.querySelector("[data-feed]"), topicsBox = document.querySelector("[data-topics]");
-  if (!(API && auth && (feedBox || topicsBox))) return;
+  const solBox = document.querySelector("[data-solutions]"); // on a problem's page
+  if (!(API && auth && (feedBox || topicsBox || solBox))) return;
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -63,12 +64,13 @@
       ? `<p class="kicker"><a href="/feed/">← Feed</a></p><h1>${esc(p.title)}</h1>
          <p class="byline">${who} · ${ago(p.created)}${p.edited ? " · edited" : ""}</p><div class="statement" hidden></div>
          <div class="post-body">${md(p.body)}</div>
-         <div class="post-foot"><div class="acts">${clap}${grade}<a class="act read" href="${url(p.problem)}">${own ? "Edit on the problem page" : "Solve this problem"} →</a></div>
+         <div class="post-foot"><div class="acts">${clap}${grade}${own || me.owner ? '<button type="button" class="act" data-drop>Delete</button>' : ""}<a class="act read" href="${url(p.problem)}${own ? "#solve" : ""}">${own ? "Edit" : "Solve this problem"} →</a></div>
+         ${me.owner && !own ? `<form class="grading"><label>Grade <select>${[...Array(11).keys()].map((n) => `<option${n === (p.grade ?? 10) ? " selected" : ""}>${n}</option>`).join("")}</select></label><textarea rows="2" placeholder="Feedback">${esc(p.feedback)}</textarea><button type="submit" class="btn small">Save grade</button></form>` : ""}
          <div class="cbox"></div></div>`
       : `<header class="chead"><span class="av">${esc(nm(a.name)[0] || "?")}</span><div><div>${who}</div><span class="muted">${ago(p.created)}</span></div></header>
-         <h2><a href="#post-${p.id}">${esc(p.title)}</a></h2>
-         ${style === "problem" ? `<div class="statement" hidden></div><div class="excerpt"><div>${md(p.body)}</div></div>` : ""}
-         <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button>${grade}<a class="act read" href="#post-${p.id}">Read →</a></div>
+         ${style === "excerpt" ? "" : `<h2><a href="/feed/#post-${p.id}">${esc(p.title)}</a></h2>`}
+         ${style === "problem" ? '<div class="statement" hidden></div>' : ""}${style === "compact" ? "" : `<div class="excerpt"><div>${md(p.body)}</div></div>`}
+         <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button>${grade}<a class="act read" href="/feed/#post-${p.id}">Read →</a></div>
          <div class="cbox" hidden></div>`;
     const st = el.querySelector(".statement");
     if (st) statement(st, p.problem);
@@ -76,6 +78,16 @@
     el.querySelector("[data-clap]").onclick = async (e) => {
       const b = e.currentTarget;
       try { const r = await call("POST", "/clap", { post: p.id, n: 1 }); b.querySelector("b").textContent = r.claps; b.classList.add("on"); } catch (err) { failed(err); }
+    };
+    const drop = el.querySelector("[data-drop]"), gf = el.querySelector("form.grading");
+    if (drop) drop.onclick = async () => {
+      if (!confirm("Delete this solution?")) return;
+      try { await call("DELETE", "/posts/" + p.id); store.set("kept_feed", null); location.href = "/feed/"; } catch (err) { failed(err); }
+    };
+    if (gf) gf.onsubmit = async (e) => {
+      e.preventDefault();
+      try { await call("POST", "/grade", { post: p.id, claps: +gf.querySelector("select").value, feedback: gf.querySelector("textarea").value }); say("Grade saved."); location.reload(); }
+      catch (err) { failed(err); }
     };
     const box = el.querySelector(".cbox"), open = el.querySelector("[data-talk-open]");
     if (open) open.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) comments(box, p, el); };
@@ -176,6 +188,24 @@
   }
   let first = true;
 
+  // -- a problem's own page: everyone's solutions under it ------------------------------------------------------
+  async function solutions() {
+    solBox.innerHTML = '<div class="cards"><p class="soon">Loading…</p></div><button type="button" class="btn ghost small" hidden>Older solutions</button>';
+    const cards = solBox.querySelector(".cards"), more = solBox.querySelector("button"), slug = solBox.dataset.solutions;
+    let page = 0;
+    const add = (d) => {
+      d.posts.forEach((p) => cards.appendChild(card(p, "excerpt")));
+      cards.querySelectorAll(".excerpt").forEach((x) => x.classList.toggle("cut", x.scrollHeight > x.clientHeight + 4));
+      more.hidden = !d.more;
+    };
+    const h = await hello();
+    const d = h && h.feed ? h.feed : await call("GET", "/feed?p=" + encodeURIComponent(slug));
+    cards.textContent = "";
+    add(d);
+    if (!d.posts.length) cards.innerHTML = '<p class="muted">No solutions yet. Be the first.</p>';
+    more.onclick = () => call("GET", `/feed?p=${encodeURIComponent(slug)}&page=${++page}`).then(add).catch(failed);
+  }
+
   // -- problems by topic -------------------------------------------------------------------------------------------
   async function topics() {
     const lists = await fetch("/static/topics.json?v=" + CFG.v).then((r) => r.json());
@@ -187,7 +217,7 @@
       let section = "";
       topicsBox.innerHTML = `<div class="pickrow"><label class="topic"><select aria-label="Topic">${lists.map((l) => `<option value="${l.key}"${l === t ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select></label>
         <div class="seg">${["easy", "hard"].map((v) => `<button type="button" data-level="${v}" aria-pressed="${v === level}">${v === "easy" ? "Easy" : "Hard"}</button>`).join("")}</div></div>
-        <p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}</p>
+        <p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}${t.notes ? ` · <a href="/topic-notes/${t.key}/">Notes</a>` : ""}</p>
         ${shown.map((i) => `${i.section === section ? "" : `<h3>${esc((section = i.section))}</h3>`}<a class="prow" href="${url(i.slug)}"><span class="done">${solved.has(i.slug) ? "✓" : ""}</span><b>${esc(i.title)}</b></a>`).join("")}`;
       topicsBox.querySelector("select").onchange = (e) => { store.set("topic", e.target.value); paint(); };
       topicsBox.querySelector(".seg").onclick = (e) => { const v = e.target.dataset.level; if (v) { store.set("topic_level", v); paint(); } };
@@ -203,9 +233,14 @@
 
   auth.ready.then(() => {
     if (topicsBox) return topics();
+    if (solBox) {
+      if (!auth.token()) return; // cohort.js shows the sign-in popup
+      if (location.hash === "#solve") window.addEventListener("load", () => { const b = document.querySelector('.actions [data-gate="solve"]'); if (b) b.click(); });
+      return solutions();
+    }
     if (!auth.token()) { feedBox.innerHTML = ""; return; } // cohort.js shows the sign-in popup
     window.addEventListener("hashchange", () => feed().catch(failed));
     return feed();
-  }).catch(() => { (feedBox || topicsBox).innerHTML = '<p class="soon">Couldn\'t load. Please reload the page.</p>'; });
+  }).catch(() => { (feedBox || topicsBox || solBox).innerHTML = '<p class="soon">Couldn\'t load. Please reload the page.</p>'; });
   document.addEventListener("click", (e) => document.querySelectorAll(".filter[open]").forEach((f) => { if (!f.contains(e.target) && e.target.isConnected) f.open = false; }));
 })();

@@ -778,6 +778,46 @@
     document.querySelectorAll(".top [data-enrol]").forEach((b) => b.addEventListener("click", () => { if (token) location.href = "/dashboard/"; }));
   }
 
+  // -- Srijit's tutorial videos: which problems have one; add, change or remove a link ------------------------
+  async function videoManager(box) {
+    let list;
+    try { list = (await call("GET", "/videos")).problems; }
+    catch (e) { box.innerHTML = '<h2>Tutorial videos</h2><p class="soon">Couldn\'t load. Please reload the page.</p>'; return; }
+    const label = (p) => `${p.title} (${p.slug})`;
+    const paint = () => {
+      const linked = list.filter((p) => p.url);
+      box.innerHTML = `<h2>Tutorial videos <span class="muted">${linked.length}</span></h2>
+        <form><input name="problem" list="vproblems" placeholder="Problem: type its name or id" required autocomplete="off">
+          <input name="url" placeholder="YouTube link" required inputmode="url"><button type="submit" class="btn small">Save link</button></form>
+        <datalist id="vproblems">${list.map((p) => `<option value="${esc(label(p))}">`).join("")}</datalist>
+        <ul>${linked.map((p) => `<li data-slug="${esc(p.slug)}"><a class="t" href="${PAGES}${encodeURIComponent(p.slug)}/">${esc(p.title)}</a>
+          <a class="y" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace("https://", ""))}</a>
+          <button type="button" class="linkish" data-edit>Edit</button><button type="button" class="linkish" data-remove>Remove</button></li>`).join("")}</ul>`;
+    };
+    const save = async (p, url) => {
+      try { p.url = (await call("POST", "/videos", { problem: p.slug, url })).url; paint(); toast(url ? "Link saved." : "Link removed."); }
+      catch (e) { toast(e.message === "link" ? "That isn't a YouTube link." : "Couldn't save it. Try again."); }
+    };
+    box.onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.target, typed = f.problem.value.trim();
+      const p = list.find((x) => label(x) === typed || x.slug === typed.toLowerCase());
+      if (!p) return toast("Pick a problem from the list.");
+      save(p, f.url.value);
+    };
+    box.onclick = (e) => {
+      const li = e.target.closest("li");
+      if (!li) return;
+      const p = list.find((x) => x.slug === li.dataset.slug);
+      if (e.target.closest("[data-remove]") && confirm("Remove the video from this problem?")) save(p, "");
+      if (e.target.closest("[data-edit]")) {
+        const f = box.querySelector("form");
+        f.problem.value = label(p); f.url.value = p.url; f.url.focus(); f.url.select(); f.scrollIntoView({ block: "center" });
+      }
+    };
+    paint();
+  }
+
   // -- a profile: level, Math Karma, points and the problems solved -----------------------------------------
   async function startProfile() {
     if (!(await signIn())) {
@@ -810,11 +850,11 @@
           <p class="muted">Joined ${day(p.joined)}${p.mine ? ` · this is you · <button type="button" class="linkish" data-rename>change name</button>` : ""}</p>
           ${p.mine ? `<form class="li-form"><label>Your LinkedIn <input type="url" inputmode="url" placeholder="https://www.linkedin.com/in/your-name/" value="${esc(p.linkedin || "")}"></label>
             <button type="submit" class="btn small">Save</button><span class="muted">An icon by your name links to it. Leave it empty to remove it.</span></form>` : ""}</header>
-        <div class="stats-row">
+        ${p.owner && (window.COHORT || {}).feed ? "" : `<div class="stats-row">
           <div><b>${d.karma}</b><span>Math Karma</span></div>
           <div><b>${d.points}</b><span>points from claps</span></div>
           <div><b>${d.solved.length}</b><span>problems solved</span></div>
-          <div><b>${d.replies}</b><span>replies</span></div></div>
+          <div><b>${d.replies}</b><span>replies</span></div></div>`}
         ${p.owner ? "" : `<div class="karma-bar" title="${next ? `${next - d.karma} more Math Karma to the next level` : "Top level"}"><i style="width:${pct}%"></i></div>
         <p class="muted small">${next ? `${next - d.karma} more Math Karma to the next level.` : "The top level."} Karma: +10 for each problem you solve, +3 for a question, +2 for each reply.</p>`}
         <p class="foot links">${p.mine && !p.owner ? `<a class="btn accent small" href="/messages/">💬 Message Srijit</a>` : ""}
@@ -823,12 +863,14 @@
           <a class="btn ghost small" href="https://srijitmukherjee.com/" target="_blank" rel="noopener">About Teacher</a>
           ${p.mine && (window.COHORT || {}).feed ? `<button type="button" class="btn ghost small" data-signout>Sign out</button>` : ""}
           </p>
-        <h2>Solved</h2>
+        ${p.owner && (window.COHORT || {}).feed ? (p.mine ? `<section class="videos" data-videos><h2>Tutorial videos</h2><p class="muted">Loading…</p></section>` : "") : `<h2>Solved</h2>
         ${d.solved.length ? `<div class="solved">${d.solved.map((s) => `<a class="scard" href="${s.id && (window.COHORT || {}).feed ? `/feed/#post-${s.id}` : `${PAGES}${encodeURIComponent(s.problem)}/${s.id ? `#post-${s.id}` : ""}`}">
             <span class="mod">${s.module ? `${esc(s.module)} · ${s.lesson}.${s.n}` : "Practice"}</span><b>${esc(s.title)}</b>
             <span class="when">${s.created ? `Solved ${day(s.created)}` : "Srijit's solution"}</span>
             ${s.id ? `<span class="nums">👏 ${s.claps}${s.grade != null ? ` · Srijit 👏 ${s.grade}/10` : ""} · ${s.replies} repl${s.replies === 1 ? "y" : "ies"}</span>` : ""}</a>`).join("")}</div>`
-          : `<p class="soon">${p.mine ? "No solutions yet. Open a problem, press Solve and share yours." : "No solutions yet."}</p>`}`;
+          : `<p class="soon">${p.mine ? "No solutions yet. Open a problem, press Solve and share yours." : "No solutions yet."}</p>`}`}`;
+      const vids = profileBox.querySelector("[data-videos]");
+      if (vids) videoManager(vids);
       const so = profileBox.querySelector("[data-signout]");
       if (so) so.onclick = async () => { try { await call("POST", "/logout", {}); } catch (e) { /* signing out here anyway */ } auth.clear(); location.href = "/"; };
       const rn = profileBox.querySelector("[data-rename]");
@@ -1008,8 +1050,9 @@
     try { d = await call("GET", "/content?p=" + encodeURIComponent(slug)); }
     catch (err) { body.innerHTML = `<p class="soon">Couldn't load it. Please reload the page.</p>`; return; }
     const id = (d.video_url || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
-    const text = [d.story ? "## Idea\n\n" + d.story : "", d.solution ? "## Solution\n\n" + d.solution : ""].filter(Boolean).join("\n\n");
-    const edit = me && me.owner ? `<p class="tut-edit"><a class="btn small" href="/blog/write/#problem/${encodeURIComponent(slug)}">Edit</a></p>` : "";
+    const feed = (window.COHORT || {}).feed; // the feed look: a Tutorial is the video; written solutions are posts
+    const text = feed ? "" : [d.story ? "## Idea\n\n" + d.story : "", d.solution ? "## Solution\n\n" + d.solution : ""].filter(Boolean).join("\n\n");
+    const edit = me && me.owner && !feed ? `<p class="tut-edit"><a class="btn small" href="/blog/write/#problem/${encodeURIComponent(slug)}">Edit</a></p>` : "";
     body.innerHTML = (id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id[1]}" allowfullscreen title="Video"></iframe></div>` : "") +
       (text ? `<div class="md post">${md(text)}</div>` : (id ? "" : `<p class="soon">The tutorial for this problem is coming soon.</p>`)) + edit;
     math(body);

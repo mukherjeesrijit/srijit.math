@@ -211,6 +211,7 @@
     const cards = solBox.querySelector(".cards"), more = solBox.querySelector("button"), slug = solBox.dataset.solutions;
     let page = 0;
     const add = (d) => {
+      if (d.video !== undefined) { const t = document.querySelector('.actions [data-gate="tutorial"]'); if (t) t.hidden = !d.video; }
       d.posts.forEach((p) => cards.appendChild(card(p, "excerpt")));
       cards.querySelectorAll(".excerpt").forEach((x) => x.classList.toggle("cut", x.scrollHeight > x.clientHeight + 4));
       more.hidden = !d.more;

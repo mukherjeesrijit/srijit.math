@@ -1,0 +1,22 @@
+<p>Consider the following code.</p>
+<pre class="code"><code>function foo(n) {
+    answer = 0;
+    x = n;
+    while (x &gt; 0) {
+        y = x % 10;
+        answer = (answer * 10) + y;
+        x = x // 10;
+    }
+
+    x = answer;
+    answer = (answer * 10) + 1;
+
+    while(x &gt; 0) {
+        y = x % 10;
+        answer = (answer * 10) + y;
+        x = x // 10;
+    }
+
+    return(answer);
+}</code></pre>
+<p>Here, \texttt{a % b} represents the remainder when \texttt{a} is divided by \texttt{b}, and \texttt{a // b} represents integer division. For example, \texttt{23 % 10 = 3} and \texttt{23 // 10 = 2}. What will \texttt{foo(2021)} return?</p>

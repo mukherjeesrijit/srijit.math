@@ -1,0 +1,24 @@
+<p>Consider the following code where \texttt{A} is an array indexed from \texttt{0}.</p>
+<pre class="code"><code>function foo(A, year, n) {
+    l = 0, r = n - 1, c = 0;
+    while (l &lt;= r) {
+        c = c + 1;
+        m = l + (r - l) // 2;
+        if (A[m] == year) {
+            return(c * m);
+        }
+        if (A[m] &lt; year) {
+            l = m + 1;
+        } else {
+            r = m - 1;
+        }
+    }
+    return(-1);
+}
+
+function bar() {
+    A = [2016, 2017, 2018, 2019, 2020, 2021, 2022];
+    result = foo(A, 2021, 7);
+    print(result);
+}</code></pre>
+<p>Here, \texttt{a // b} represents integer division. For example, \texttt{23 // 10 = 2}. What will be printed when \texttt{bar()} is executed?</p>

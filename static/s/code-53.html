@@ -1,0 +1,17 @@
+<p>Consider the following code, in which \texttt{A} is an array indexed from \texttt{0}.</p>
+<pre class="code"><code>function foo(A,n) {
+    m = A[0];
+    x = 0;
+    for i = 0 to n-1 {
+        x = x + A[i];
+        if (m &lt; x) {
+            m = x;
+        }
+        if (x &lt; 0) {
+            x = 0;
+        }
+    }
+    return(m);
+}</code></pre>
+<p>If \texttt{A = [-12,-3,5,10,8,-16,-23,12,-5,7]}, what will \texttt{foo(A,10)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> 23</li><li><span class="opt">(b)</span> 17</li><li><span class="opt">(c)</span> -17</li><li><span class="opt">(d)</span> 35</li></ol>

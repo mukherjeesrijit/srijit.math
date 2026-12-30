@@ -59,19 +59,17 @@
     el.className = full ? "fpost blog-post" : "fcard";
     const who = `<a class="who" href="/dashboard/#${a.id}">${esc(nm(a.name))}</a> ${a.owner ? '<span class="tag">Teacher</span>' : `<span class="lvl">Level ${a.level.n}</span>`}`;
     const clap = `<button type="button" class="act${p.myClaps ? " on" : ""}" data-clap${own || me.owner ? " disabled" : ""}>👏 <b>${p.claps}</b></button>`;
-    // the grade and the first lines of his feedback, on the card itself (the whole of it opens with the comments)
-    const grade = p.grade == null && !p.feedback ? "" : `<button type="button" class="pinline" data-talk-open><b>Srijit</b>${p.grade != null ? ` <span class="graded">👏 ${p.grade}/10</span>` : ""}${p.feedback ? `<span class="fb">${md(p.feedback)}</span>` : ""}</button>`;
     el.innerHTML = full
       ? `<p class="kicker"><a href="/feed/">← Feed</a></p><h1>${esc(p.title)}</h1>
          <p class="byline">${who} · ${ago(p.created)}${p.edited ? " · edited" : ""}</p><div class="statement" hidden></div>
          <div class="post-body">${md(p.body)}</div>
-         <div class="post-foot">${grade}<div class="acts">${clap}${own || me.owner ? '<button type="button" class="act" data-drop>Delete</button>' : ""}<a class="act read" href="${url(p.problem)}${own ? "#solve" : ""}">${own ? "Edit" : "Solve this problem"} →</a></div>
+         <div class="post-foot"><div class="acts">${clap}${own || me.owner ? '<button type="button" class="act" data-drop>Delete</button>' : ""}<a class="act read" href="${url(p.problem)}${own ? "#solve" : ""}">${own ? "Edit" : "Solve this problem"} →</a></div>
          ${me.owner && !own ? `<form class="grading"><label>Grade <select>${[...Array(11).keys()].map((n) => `<option${n === (p.grade ?? 10) ? " selected" : ""}>${n}</option>`).join("")}</select></label><textarea rows="2" placeholder="Feedback (everyone sees its first lines)">${esc(p.feedback)}</textarea><button type="submit" class="btn small">Save grade</button></form>` : ""}
          <div class="cbox"></div></div>`
       : `<header class="chead"><span class="av">${esc(nm(a.name)[0] || "?")}</span><div><div>${who}</div><span class="muted">${ago(p.created)}</span></div></header>
          ${style === "excerpt" ? "" : `<h2><a href="/feed/#post-${p.id}">${esc(p.title)}</a></h2>`}
          ${style === "problem" ? '<div class="statement" hidden></div>' : ""}${style === "compact" ? "" : `<div class="excerpt"><div>${md(p.body)}</div></div>`}
-         ${grade}<div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button><a class="act read" href="/feed/#post-${p.id}">Read →</a></div>
+         <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies + (pinned(p) ? 1 : 0), "comment")}</span></button><a class="act read" href="/feed/#post-${p.id}">Read →</a></div>
          <div class="cbox" hidden></div>`;
     const st = el.querySelector(".statement");
     if (st) statement(st, p.problem);
@@ -90,15 +88,17 @@
       try { await call("POST", "/grade", { post: p.id, claps: +gf.querySelector("select").value, feedback: gf.querySelector("textarea").value }); say("Grade saved."); location.reload(); }
       catch (err) { failed(err); }
     };
-    const box = el.querySelector(".cbox"), open = el.querySelector(".acts [data-talk-open]"), line = el.querySelector(".pinline");
-    if (open) open.onclick = () => { box.hidden = !box.hidden; if (line) line.hidden = !box.hidden; if (!box.hidden) comments(box, p, el); };
-    if (line) line.onclick = () => open && open.click();
+    const box = el.querySelector(".cbox"), open = el.querySelector("[data-talk-open]");
+    // a graded solution shows his feedback straight away, as its first comment
+    const first = () => { box.hidden = !pinned(p); box.innerHTML = pinned(p) && `<ul class="thread">${pinned(p)}</ul>`; if (!box.hidden) { math(box); requestAnimationFrame(() => crop(box)); } };
+    let talking = false;
+    if (open) { first(); open.onclick = () => { talking = !talking; if (!talking) return first(); box.hidden = false; comments(box, p, el); }; }
     return el;
   }
   const writeBox = (ph) => `<form class="cform"><textarea rows="1" maxlength="1000" placeholder="${ph}"></textarea><button type="submit" class="btn small">Post</button></form>`;
-  // Srijit's grade and feedback: a coloured comment pinned above the rest. Everyone sees the grade and the first lines;
-  // the Worker sends the whole of it only to the student and Srijit.
-  const pinned = (p) => p.grade == null && !p.feedback ? "" : `<li class="pin"><div class="bubble"><b>Srijit</b> <span class="tag">Feedback</span>
+  // Srijit's grade and feedback is the first comment, in orange. Everyone sees the grade and the first lines; the Worker
+  // sends the whole of it only to the student and Srijit.
+  const pinned = (p) => p.grade == null && !p.feedback ? "" : `<li class="pin"><div class="bubble"><b>Srijit</b> <span class="tag">Teacher</span>
       ${p.grade != null ? `<span class="graded">👏 ${p.grade}/10</span>` : ""}${p.feedback ? `<div class="crop">${md(p.feedback)}</div>` : ""}</div></li>`;
   /** Long comments are cut to a few lines, so more of the conversation shows; "more" opens one. */
   const crop = (box) => box.querySelectorAll(".crop").forEach((x) => {
@@ -124,7 +124,7 @@
       math(box);
       crop(box);
       const n = root.querySelector("[data-count]");
-      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length, "comment");
+      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length + (pinned(p) ? 1 : 0), "comment");
     };
     const load = async () => paint((await call("GET", "/post?id=" + pid)).comments);
     box.onclick = async (e) => {
@@ -237,7 +237,13 @@
     if (topicsBox) return topics();
     if (solBox) {
       if (!auth.token()) return; // cohort.js shows the sign-in popup
-      if (location.hash === "#solve") window.addEventListener("load", () => { const b = document.querySelector('.actions [data-gate="solve"]'); if (b) b.click(); });
+      // writing is on its own page, in the blog's editor
+      const write = "/write/#" + solBox.dataset.solutions;
+      if (location.hash === "#solve") return location.replace(write);
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest('.actions [data-gate="solve"]')) return;
+        e.preventDefault(); e.stopImmediatePropagation(); location.href = write;
+      }, true);
       return solutions();
     }
     if (!auth.token()) { feedBox.innerHTML = ""; return; } // cohort.js shows the sign-in popup

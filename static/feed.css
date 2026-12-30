@@ -134,8 +134,3 @@ html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -w
 .notes-page a { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 15px; line-height: 1.45; }
 .notes-page a.new { background: var(--accent-soft); border-radius: 10px; }
 .notes-page time { color: var(--muted); font-size: 12px; }
-/* his grade and the first lines of his feedback, on every graded card */
-.pinline { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; margin: 8px 0; padding: 7px 10px; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; }
-.pinline[hidden] { display: none; }
-.pinline .fb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.pinline .fb p { display: inline; margin: 0; }

@@ -824,7 +824,7 @@
           ${p.mine && (window.COHORT || {}).feed ? `<button type="button" class="btn ghost small" data-signout>Sign out</button>` : ""}
           ${p.mine && p.owner && (window.COHORT || {}).feed ? `<a class="btn ghost small" href="/blog/write/">Write a blog post</a>` : ""}</p>
         <h2>Solved</h2>
-        ${d.solved.length ? `<div class="solved">${d.solved.map((s) => `<a class="scard" href="${PAGES}${encodeURIComponent(s.problem)}/${s.id ? `#post-${s.id}` : ""}">
+        ${d.solved.length ? `<div class="solved">${d.solved.map((s) => `<a class="scard" href="${s.id && (window.COHORT || {}).feed ? `/feed/#post-${s.id}` : `${PAGES}${encodeURIComponent(s.problem)}/${s.id ? `#post-${s.id}` : ""}`}">
             <span class="mod">${s.module ? `${esc(s.module)} · ${s.lesson}.${s.n}` : "Practice"}</span><b>${esc(s.title)}</b>
             <span class="when">${s.created ? `Solved ${day(s.created)}` : "Srijit's solution"}</span>
             ${s.id ? `<span class="nums">👏 ${s.claps}${s.grade != null ? ` · Srijit 👏 ${s.grade}/10` : ""} · ${s.replies} repl${s.replies === 1 ? "y" : "ies"}</span>` : ""}</a>`).join("")}</div>`
@@ -870,7 +870,7 @@
       latest.innerHTML = `<h2>Latest in the discussion</h2><p class="soon">Nothing yet. Open a problem, solve it by hand and share your solution.</p>`;
       latest.hidden = false; return;
     }
-    latest.innerHTML = `<h2>Latest in the discussion</h2><ul>${items.slice(0, 6).map((r) => `<li><a href="${PAGES}${encodeURIComponent(r.problem)}/#post-${r.post}">
+    latest.innerHTML = `<h2>Latest in the discussion</h2><ul>${items.slice(0, 6).map((r) => `<li><a href="${(window.COHORT || {}).feed ? `/feed/#post-${r.post}` : `${PAGES}${encodeURIComponent(r.problem)}/#post-${r.post}`}">
         <span class="what"><b>${esc(nm(r.name) || "Learner")}</b> ${r.type === "comment" ? "replied on" : r.kind === "question" ? "asked about" : "shared a solution to"} <b>${esc(r.title)}</b></span>
         ${r.body ? `<span class="snip">${esc(plainLine(r.body))}</span>` : ""}<time>${ago(r.created)}</time></a></li>`).join("")}</ul>
       ${yes ? "" : `<p class="muted">Sign in to read them and join in.</p>`}`;

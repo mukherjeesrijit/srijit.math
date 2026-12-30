@@ -9,8 +9,8 @@
 .me b, .av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
 @media (max-width: 760px) {
   .feedtop { grid-template-columns: auto auto auto; justify-content: space-between; gap: 4px; padding: 8px 8px; }
-  .feedtop .brand { font-size: 13px; line-height: 1.2; max-width: 92px; }
-  .tabs { gap: 0; } .tabs a { padding: 8px 8px; font-size: 13px; }
+  .feedtop .brand { font-size: 13px; white-space: nowrap; } /* "Solve Mathematics." on one line */
+  .tabs { gap: 0; } .tabs a { padding: 8px 7px; font-size: 13px; }
   .who-top { gap: 4px; } .who-top .enrol { font-size: 13px; padding: .45em .8em; white-space: nowrap; }
   .me span { display: none; } .me b { width: 32px; height: 32px; }
   .who-top .bellbtn, .who-top .msgbtn { width: 32px; height: 32px; }
@@ -66,3 +66,9 @@
 .crop.open { max-height: none; }
 .bubble .more { font-size: 13px; color: var(--accent); }
 html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -webkit-user-select: none; }
+@media (max-width: 400px) { /* room for one line, signed in: brand, two tabs, you, messages, the bell */
+  .feedtop { padding: 8px 6px; gap: 2px; } .feedtop .brand { font-size: 12px; } .tabs a { padding: 7px 5px; font-size: 12.5px; }
+  .who-top { gap: 2px; } .me b, .who-top .bellbtn, .who-top .msgbtn { width: 29px; height: 29px; font-size: 13px; }
+}
+@media (max-width: 340px) { .feedtop { padding: 8px 4px; } .feedtop .brand { font-size: 10.5px; } .tabs a { padding: 6px 3px; font-size: 11.5px; }
+  .me b, .who-top .bellbtn, .who-top .msgbtn { width: 27px; height: 27px; } }

@@ -119,9 +119,6 @@
   }
   if (CFG.feed && document.querySelector("[data-solutions]")) window.addEventListener("hashchange", () => { if (/^#post-\d+$/.test(location.hash)) location.href = "/feed/" + location.hash; });
   if (CFG.feed) {
-    const join = modal.querySelector("[data-join]"), seen = Number((store.get("home_proof") || {}).learners) || 0;
-    const built = join ? Number(join.textContent.replace(/\D/g, "")) : 0;
-    if (join && seen >= built + 100) join.textContent = `Join ${(Math.floor(seen / 100) * 100).toLocaleString("en-US")}+ members`;
     // Google refuses to sign in inside some apps' own browsers (Instagram, Facebook): say what to do
     if (/Instagram|FBAN|FBAV|Line\//.test(navigator.userAgent)) gbox.querySelector(".gbtn").insertAdjacentHTML("afterend",
       '<p class="muted">If Google sign-in doesn\'t open here, choose “Open in browser” from the ⋯ menu.</p>');

@@ -54,7 +54,7 @@
     pages.get(slug).then((h) => { el.innerHTML = h; el.hidden = !h; math(el); });
   }
   function card(p, style, full) {
-    const me = auth.me(), a = p.author, own = me.id === a.id;
+    const me = auth.me() || { id: -1 }, a = p.author, own = me.id === a.id;
     const el = document.createElement("article");
     el.className = full ? "fpost blog-post" : "fcard";
     const who = `<a class="who" href="/dashboard/#${a.id}">${esc(nm(a.name))}</a> ${a.owner ? '<span class="tag">Teacher</span>' : `<span class="lvl">Level ${a.level.n}</span>`}`;
@@ -68,8 +68,8 @@
          <div class="cbox"></div></div>`
       : `<header class="chead"><span class="av">${esc(nm(a.name)[0] || "?")}</span><div><div>${who}</div><span class="muted">${ago(p.created)}</span></div></header>
          ${style === "excerpt" ? "" : `<h2><a href="/feed/#post-${p.id}">${esc(p.title)}</a></h2>`}
-         ${style === "problem" ? '<div class="statement" hidden></div>' : ""}${style === "compact" ? "" : `<div class="excerpt"><div>${md(p.body)}</div></div>`}
-         <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies + (pinned(p) ? 1 : 0), "comment")}</span></button><a class="act read" href="/feed/#post-${p.id}">Read →</a></div>
+         ${style === "problem" ? '<div class="statement" hidden></div>' : ""}<div class="excerpt${style === "compact" ? " short" : ""}"><div>${md(p.body)}</div></div>
+         <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button><a class="act read" href="/feed/#post-${p.id}">Read →</a></div>
          <div class="cbox" hidden></div>`;
     const st = el.querySelector(".statement");
     if (st) statement(st, p.problem);
@@ -89,15 +89,11 @@
       catch (err) { failed(err); }
     };
     const box = el.querySelector(".cbox"), open = el.querySelector("[data-talk-open]");
-    // a graded solution shows his feedback straight away, as its first comment
-    const first = () => { box.hidden = !pinned(p); box.innerHTML = pinned(p) && `<ul class="thread">${pinned(p)}</ul>`; if (!box.hidden) { math(box); requestAnimationFrame(() => crop(box)); } };
-    let talking = false;
-    if (open) { first(); open.onclick = () => { talking = !talking; if (!talking) return first(); box.hidden = false; comments(box, p, el); }; }
+    if (open) open.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) comments(box, p, el); };
     return el;
   }
   const writeBox = (ph) => `<form class="cform"><textarea rows="1" maxlength="1000" placeholder="${ph}"></textarea><button type="submit" class="btn small">Post</button></form>`;
-  // Srijit's grade and feedback is the first comment, in orange. Everyone sees the grade and the first lines; the Worker
-  // sends the whole of it only to the student and Srijit.
+  // Srijit's grade and feedback is the first comment, in orange, on the post itself (never in the feed's cards)
   const pinned = (p) => p.grade == null && !p.feedback ? "" : `<li class="pin"><div class="bubble"><b>Srijit</b> <span class="tag">Teacher</span>
       ${p.grade != null ? `<span class="graded">👏 ${p.grade}/10</span>` : ""}${p.feedback ? `<div class="crop">${md(p.feedback)}</div>` : ""}</div></li>`;
   /** Long comments are cut to a few lines, so more of the conversation shows; "more" opens one. */
@@ -109,7 +105,7 @@
     x.after(b);
   });
   async function comments(box, p, root, given) {
-    const pid = p.id;
+    const pid = p.id, first = root.classList.contains("fpost") ? pinned(p) : "";
     const paint = (list) => {
       const me = auth.me(), kids = {}, ids = new Set(list.map((c) => c.id));
       list.forEach((c) => (kids[ids.has(c.parent) ? c.parent : 0] ||= []).push(c));
@@ -120,11 +116,11 @@
           <div class="cmeta"><button type="button" class="linkish" data-reply>Reply</button><span>${ago(c.created)}</span>${me.id === c.user || me.owner ? '<button type="button" class="linkish" data-del>Delete</button>' : ""}</div>`}
           <div class="replybox"></div>${below ? `<ul class="${depth < 3 ? "nest" : ""}">${below}</ul>` : ""}</li>`;
       };
-      box.innerHTML = `<ul class="thread">${pinned(p)}${(kids[0] || []).map((c) => one(c, 0)).join("")}</ul>${writeBox("Write a comment…")}`;
+      box.innerHTML = `<ul class="thread">${first}${(kids[0] || []).map((c) => one(c, 0)).join("")}</ul>${writeBox("Write a comment…")}`;
       math(box);
       crop(box);
       const n = root.querySelector("[data-count]");
-      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length + (pinned(p) ? 1 : 0), "comment");
+      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length + (first ? 1 : 0), "comment");
     };
     const load = async () => paint((await call("GET", "/post?id=" + pid)).comments);
     box.onclick = async (e) => {
@@ -190,6 +186,20 @@
   }
   let first = true;
 
+  // -- signed out: the newest solutions can be looked over; opening anything asks to sign in ----------------------
+  async function visitors() {
+    feedBox.innerHTML = '<div class="cards"><p class="soon">Loading…</p></div><button type="button" class="btn accent small">Sign in to see more</button>';
+    feedBox.addEventListener("click", (e) => { // before the cards' own handlers
+      if (!e.target.closest(".fcard, button")) return;
+      e.preventDefault(); e.stopImmediatePropagation(); auth.signIn();
+    }, true);
+    const d = await (await fetch(API + "/feed")).json(), cards = feedBox.querySelector(".cards");
+    if (!d.ok) throw new Error(d.error);
+    cards.textContent = "";
+    d.posts.forEach((p) => cards.appendChild(card(p, "compact")));
+    cards.querySelectorAll(".excerpt").forEach((x) => x.classList.toggle("cut", x.scrollHeight > x.clientHeight + 4));
+  }
+
   // -- a problem's own page: everyone's solutions under it ------------------------------------------------------
   async function solutions() {
     solBox.innerHTML = '<div class="cards"><p class="soon">Loading…</p></div><button type="button" class="btn ghost small" hidden>Older solutions</button>';
@@ -246,7 +256,10 @@
       }, true);
       return solutions();
     }
-    if (!auth.token()) { feedBox.innerHTML = ""; return; } // cohort.js shows the sign-in popup
+    if (!auth.token()) {
+      if (/^#post-\d+$/.test(location.hash)) { feedBox.innerHTML = ""; return; } // a single post asks to sign in (cohort.js)
+      return visitors();
+    }
     window.addEventListener("hashchange", () => feed().catch(failed));
     return feed();
   }).catch(() => { (feedBox || topicsBox || solBox).innerHTML = '<p class="soon">Couldn\'t load. Please reload the page.</p>'; });

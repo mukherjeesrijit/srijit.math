@@ -134,3 +134,9 @@ html.gated main { filter: blur(9px); pointer-events: none; user-select: none; -w
 .notes-page a { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 15px; line-height: 1.45; }
 .notes-page a.new { background: var(--accent-soft); border-radius: 10px; }
 .notes-page time { color: var(--muted); font-size: 12px; }
+.fcard .excerpt.short { max-height: 84px; margin-top: 8px; }
+.fcard .excerpt.short.cut::after { height: 34px; }
+/* Feed and Problems sit in the middle, on every width */
+.feedtop { grid-template-columns: 1fr auto 1fr; justify-content: stretch; }
+.feedtop .brand { justify-self: start; }
+.feedtop .tabs { justify-self: center; }

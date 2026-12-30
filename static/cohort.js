@@ -108,7 +108,9 @@
     }
   }
   // A problem, a tutorial and the feed are for members (CFG.feed): signed out, the page stays blurred behind the popup
-  const members = CFG.feed && !!document.querySelector("[data-gate], [data-tutorial], [data-feed], [data-notifications]");
+  // the feed itself can be looked over signed out; one post of it cannot
+  const members = CFG.feed && !!(document.querySelector("[data-gate], [data-tutorial], [data-notifications]")
+    || (document.querySelector("[data-feed]") && /^#post-\d+$/.test(location.hash)));
   function gate() {
     if (!members || token) return;
     document.documentElement.classList.add("gated");

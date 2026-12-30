@@ -57,7 +57,7 @@
     const me = auth.me() || { id: -1 }, a = p.author, own = me.id === a.id;
     const el = document.createElement("article");
     el.className = full ? "fpost blog-post" : "fcard";
-    const who = `<a class="who" href="/dashboard/#${a.id}">${esc(nm(a.name))}</a> ${a.owner ? '<span class="tag">Teacher</span>' : `<span class="lvl">Level ${a.level.n}</span>`}`;
+    const who = `<a class="who" href="/dashboard/#${a.id}">${esc(nm(a.name))}</a> ${a.owner ? '<span class="tag">Teacher</span>' : `<span class="lvl">Lv ${a.level.n} · ${esc(a.level.name)}</span>`}`;
     const clap = `<button type="button" class="act${p.myClaps ? " on" : ""}" data-clap${own || me.owner ? " disabled" : ""}>👏 <b>${p.claps}</b></button>`;
     el.innerHTML = full
       ? `<p class="kicker"><a href="/feed/">← Feed</a></p><h1>${esc(p.title)}</h1>

@@ -119,11 +119,13 @@
           <div class="cmeta"><button type="button" class="linkish" data-reply>Reply</button><span>${ago(c.created)}</span>${me.id === c.user || me.owner ? '<button type="button" class="linkish" data-del>Delete</button>' : ""}</div>`}
           <div class="replybox"></div>${below ? `<ul class="${depth < 3 ? "nest" : ""}">${below}</ul>` : ""}</li>`;
       };
-      box.innerHTML = `<ul class="thread">${first}${(kids[0] || []).map((c) => one(c, 0)).join("")}</ul>${writeBox("Write a comment…")}`;
+      // in a feed card his comment is counted but not shown: a line leads to it
+      const there = !first && p.noted ? `<li><a class="muted" href="/feed/#post-${pid}">Srijit commented · read it on the post →</a></li>` : "";
+      box.innerHTML = `<ul class="thread">${first}${there}${(kids[0] || []).map((c) => one(c, 0)).join("")}</ul>${writeBox("Write a comment…")}`;
       math(box);
       crop(box);
       const n = root.querySelector("[data-count]");
-      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length + (first ? 1 : 0), "comment");
+      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length + (first || p.noted ? 1 : 0), "comment");
     };
     const load = async () => paint((await call("GET", "/post?id=" + pid)).comments);
     box.onclick = async (e) => {

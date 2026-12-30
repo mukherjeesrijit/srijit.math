@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="solve.css?v=a94fa1157f">
+<link rel="stylesheet" href="solve.css?v=3a56e80c40">
 <style>
 /* srijitmath.com's look: white, black, one orange accent, Inter (site_assets/cohort.css) */
 :root { --bg: #ffffff; --ink: #0b0b0c; --muted: #5d6067; --line: #e6e6e8; --soft: #f6f6f7; --accent: #e8590c; --accent-soft: #fff1e8; }
@@ -59,6 +59,24 @@ main { max-width: 760px; margin: 0 auto; padding: 48px 20px 160px; }
 
 #title { margin: 0; }
 #publish:disabled { opacity: .45; }
+.btn.line { background: var(--bg); color: var(--ink); }
+.btn.small { font-size: 15px; }
+.btn:disabled { opacity: .45; cursor: default; }
+#photo { margin-top: 20px; }
+#photo[hidden], #pages[hidden] { display: none; }
+#pages { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+#pages .row { display: flex; gap: 10px; flex-wrap: wrap; }
+#pages .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 12px; }
+#pages .pages:empty { display: none; }
+#pages .page { border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+#pages .page.bad { border-color: #dc2626; }
+#pages .page img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: var(--soft); display: block; }
+#pages .cap { padding: 6px 8px 0; font-size: 13px; display: grid; gap: 2px; }
+#pages .chip { font-size: 12px; color: #16a34a; } #pages .page.bad .chip { color: #dc2626; font-weight: 600; }
+#pages .tools { display: flex; gap: 4px; padding: 6px 8px 8px; }
+#pages .tools button { flex: 1; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 3px 0; font-size: 13px; }
+#pages .tools button:disabled { opacity: .35; }
+#pages .ai-status { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; max-width: 90vw; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; }
 @media (max-width: 640px) { .bar .info { display: flex; font-size: 12px; } #title { font-size: 28px; } .milkdown .ProseMirror { padding-left: 0 !important; } }
 </style>
@@ -72,9 +90,11 @@ main { max-width: 760px; margin: 0 auto; padding: 48px 20px 160px; }
 <main>
   <h1 id="title"></h1>
   <aside id="problem" hidden></aside>
+  <button type="button" class="btn line" id="photo" aria-expanded="false" hidden>📷 Photo → text</button>
+  <section id="pages" hidden></section>
   <div id="editor"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
-<script src="/static/config.js?v=a94fa1157f"></script>
-<script type="module" src="solve.js?v=a94fa1157f"></script>
+<script src="/static/config.js?v=3a56e80c40"></script>
+<script type="module" src="solve.js?v=3a56e80c40"></script>
 </body></html>

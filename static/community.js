@@ -1018,7 +1018,7 @@
   if (tutorial) startTutorial();
   if (box) { bindDiscussion(); startDiscussion().then(() => API && sidebarCounts()).catch(() => signedOut()); }
   startSolve();
-  if (API) signIn().then((yes) => { if (yes) { startBell(); nameToProfile(); if (me && me.owner) document.querySelectorAll('[data-gate="tutorial"]').forEach((b) => (b.hidden = false)); } });
+  if (API) signIn().then((yes) => { if (yes) { startBell(); nameToProfile(); if (me && me.owner && !(window.COHORT || {}).feed) document.querySelectorAll('[data-gate="tutorial"]').forEach((b) => (b.hidden = false)); } });
   if (board && API) startBoard();
   if (latest && API) startRecent();
   if (profileBox && API) startProfile();

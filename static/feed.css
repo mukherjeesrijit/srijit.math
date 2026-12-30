@@ -165,3 +165,6 @@ img.av { display: block; object-fit: cover; padding: 0; }
 .videos li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .videos li .t { flex: 1 1 100%; font-weight: 600; text-decoration: none; }
 .videos li .y { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+
+.landing .count { margin: 6px 0 0; font-size: 17px; color: var(--muted, #666); }
+.landing .count b { color: var(--accent, #e8590c); }

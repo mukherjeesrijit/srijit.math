@@ -1,1 +1,1 @@
-window.COHORT = {"community": "https://srijitmath-community.srijitmath.workers.dev", "google": "32456809169-eaoh4vgfo8usr74l1qk1it6lutacavp7.apps.googleusercontent.com", "base": "/cohort/fall-2026/", "problems": "/problems/", "v": "bf68ca3d6b", "feed": true};
+window.COHORT = {"community": "https://srijitmath-community.srijitmath.workers.dev", "google": "32456809169-eaoh4vgfo8usr74l1qk1it6lutacavp7.apps.googleusercontent.com", "base": "/cohort/fall-2026/", "problems": "/problems/", "v": "f5ba42f237", "feed": true};

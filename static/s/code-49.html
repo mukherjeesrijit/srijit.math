@@ -1,0 +1,18 @@
+<p>Consider the following program. Assume that all variables are integers. Note that x%y computes the remainder after dividing x by y. The division is an integer division. For example, 1/3 will return zero while 10/3 will return 3.</p>
+<pre class="code"><code>g(n)
+{
+    result = 0;
+    i = 1;
+
+    repeat until (n == 0)
+    {
+        remainder = n%2;
+        n = n / 2;
+        result = result + (remainder * i);
+        i = i * 10;
+    }
+
+    return result;
+}</code></pre>
+<p>What is \texttt{g(25)}?</p>
+<ol class="opts"><li><span class="opt">(a)</span> 11001</li><li><span class="opt">(b)</span> 10011</li><li><span class="opt">(c)</span> 11011</li><li><span class="opt">(d)</span> 10101</li></ol>

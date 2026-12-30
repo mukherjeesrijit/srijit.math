@@ -1,0 +1,14 @@
+<p>Consider the following code, where \texttt{A} is an array of integers of size \texttt{size(A)} with values \texttt{A[0]} to \texttt{A[size(A)-1]}, and \texttt{reverse(A,i,j)} reverses the segment \texttt{A[i]} to \texttt{A[j]} if \texttt{i &lt;= j} and has no effect otherwise. For instance, if \texttt{A = [0,1,2,3,4,5]}, then \texttt{reverse(A,2,4)} would modify \texttt{A} to \texttt{[0,1,4,3,2,5]}.</p>
+<pre class="code"><code>def mystery(A){
+  for j in [0,1,..,size(A)-1] {
+    p = j;
+    for i in [j,j+1,..,size(A)-1] {
+      if A[i] &gt; A[p] {
+         p = i;
+      }
+    }
+    reverse(A,j,p);
+  }
+}</code></pre>
+<p>(a) What is the effect of this code on an input array \texttt{A}?</p>
+<p>(b) Suppose \texttt{size(A)} is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1000</span></span></span></span>. How many times is the test \texttt{A[i] &gt; A[p]} executed?</p>

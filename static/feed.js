@@ -221,6 +221,8 @@
   // -- problems by topic -------------------------------------------------------------------------------------------
   async function topics() {
     const lists = await fetch("/static/topics.json?v=" + CFG.v).then((r) => r.json());
+    const asked = location.hash.match(/^#([a-z0-9-]+)\/(easy|hard)$/); // from a topic's notes
+    if (asked) { store.set("topic", asked[1]); store.set("topic_level", asked[2]); history.replaceState(null, "", location.pathname); }
     let solved = new Set((auth.token() && store.get("kept_solved")) || []); // the list shows at once; the ticks follow
     const paint = () => {
       const t = lists.find((l) => l.key === store.get("topic")) || lists[0];

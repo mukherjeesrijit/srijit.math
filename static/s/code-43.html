@@ -1,0 +1,15 @@
+<p>In the code fragment below, \texttt{start} and \texttt{end} are integer values and \texttt{square(x)} is a function that returns \texttt{True} if \texttt{x} is a perfect square and \texttt{False} otherwise.</p>
+<pre class="code"><code>i := 0;
+j := 0;
+k := 0;
+for m in [start,start+1, ...,end]{
+  if (square(m)=True){
+     i := i + m*m;
+     k := k + m*m;
+  }else{
+     j := j + m*2;
+     k := k + m*2;
+  }
+}</code></pre>
+<p>At the end of the loop, which of the following are correct statements about the relationship between \texttt{i}, \texttt{j} and \texttt{k}?</p>
+<ol class="opts"><li><span class="opt">(a)</span> \texttt{k = i*i+j*2} if \texttt{(end - start)} is even</li><li><span class="opt">(b)</span> \texttt{k = i*i+j} if \texttt{(end - start)} is odd</li><li><span class="opt">(c)</span> \texttt{j = k-i} if \texttt{(end - start)} is even</li><li><span class="opt">(d)</span> \texttt{i = k-j} if \texttt{(end - start)} is odd</li></ol>

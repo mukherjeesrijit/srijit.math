@@ -222,20 +222,29 @@
   }
 
   // -- problems by topic -------------------------------------------------------------------------------------------
+  const noted = new Map(); // a topic's notes are read from their own page, once
+  function notes(key, el) {
+    if (!noted.has(key)) noted.set(key, fetch(`/topic-notes/${key}/`).then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((h) => new DOMParser().parseFromString(h, "text/html").querySelector(".tnotes").innerHTML));
+    noted.get(key).then((h) => { el.innerHTML = h; math(el); },
+      () => { noted.delete(key); el.innerHTML = '<p class="soon">Couldn\'t load the notes. Please try again.</p>'; });
+  }
   async function topics() {
     const lists = await fetch("/static/topics.json?v=" + CFG.v).then((r) => r.json());
-    const asked = location.hash.match(/^#([a-z0-9-]+)\/(easy|hard)$/); // from a topic's notes
+    const asked = location.hash.match(/^#([a-z0-9-]+)\/(easy|hard|notes)$/); // from a topic's notes
     if (asked) { store.set("topic", asked[1]); store.set("topic_level", asked[2]); history.replaceState(null, "", location.pathname); }
     let solved = new Set((auth.token() && store.get("kept_solved")) || []); // the list shows at once; the ticks follow
     const paint = () => {
       const t = lists.find((l) => l.key === store.get("topic")) || lists[0];
-      const level = store.get("topic_level") === "hard" ? "hard" : "easy";
+      // Notes is the third choice beside Easy and Hard: the same page, the notes where the problems were
+      const asked = store.get("topic_level"), level = asked === "hard" || (asked === "notes" && t.notes) ? asked : "easy";
       const shown = t.items.filter((i) => i.level === level);
       let section = "";
       topicsBox.innerHTML = `<div class="pickrow"><label class="topic"><select aria-label="Topic">${lists.map((l) => `<option value="${l.key}"${l === t ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select></label>
-        <div class="seg">${["easy", "hard"].map((v) => `<button type="button" data-level="${v}" aria-pressed="${v === level}">${v === "easy" ? "Easy" : "Hard"}</button>`).join("")}${t.notes ? `<a href="/topic-notes/${t.key}/">Notes</a>` : ""}</div></div>
-        <p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}</p>
-        ${shown.map((i) => `${i.section === section ? "" : `<h3>${esc((section = i.section))}</h3>`}<a class="prow" href="${url(i.slug)}"><span class="done">${solved.has(i.slug) ? "✓" : ""}</span><b>${esc(i.title)}</b></a>`).join("")}`;
+        <div class="seg">${["easy", "hard"].map((v) => `<button type="button" data-level="${v}" aria-pressed="${v === level}">${v === "easy" ? "Easy" : "Hard"}</button>`).join("")}${t.notes ? `<button type="button" data-level="notes" aria-pressed="${level === "notes"}">Notes</button>` : ""}</div></div>
+        ${level === "notes" ? '<article class="tnotes"><p class="soon">Loading…</p></article>' : `<p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}</p>
+        ${shown.map((i) => `${i.section === section ? "" : `<h3>${esc((section = i.section))}</h3>`}<a class="prow" href="${url(i.slug)}"><span class="done">${solved.has(i.slug) ? "✓" : ""}</span><b>${esc(i.title)}</b></a>`).join("")}`}`;
+      if (level === "notes") notes(t.key, topicsBox.querySelector(".tnotes"));
       topicsBox.querySelector("select").onchange = (e) => { store.set("topic", e.target.value); paint(); };
       topicsBox.querySelector(".seg").onclick = (e) => { const v = e.target.dataset.level; if (v) { store.set("topic_level", v); paint(); } };
     };

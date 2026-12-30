@@ -1,0 +1,18 @@
+<p>A quantitative hedge fund consists of a team of 35 traders. These traders execute trading strategies that fall into one of four categories: 'momentum', 'trend', 'mean reversion', and 'stat arb'.</p>
+<p>Using the tables given below, for each trader that has made at least 5 trades of the same strategy in the past week, find their most profitable trading strategy and the profit they earned from that strategy. If more than one strategy is equally profitable, return the first trading strategy deployed. Output the trader's name, trading strategy and total profit. Sort the result by profit in descending order and name in ascending order</p>
+<p>Example Output:</p>
+<div class="tbl"><table><tr><td>full_name</td><td>strategy</td><td>total_profit</td></tr><tr><td>Brian Hu</td><td>momentum</td><td>7500</td></tr><tr><td>John Doe</td><td>trend</td><td>3300</td></tr><tr><td>Michael Lewis</td><td>stat arb</td><td>3300</td></tr><tr><td>Samuel Wellington</td><td>momentum</td><td>1000</td></tr></table></div>
+<p>Tables:
+\begin{table}[h]
+\caption{Traders}</p>
+<div class="tbl"><table><tr><td>Column Name</td><td>Data Type</td></tr><tr><td>trader_id</td><td>bigint</td></tr><tr><td>first_name</td><td>text</td></tr><tr><td>last_name</td><td>text</td></tr><tr><td>email</td><td>text</td></tr><tr><td>age</td><td>int</td></tr><tr><td>joined_company_dt</td><td>datetime</td></tr></table></div>
+<p>\begin{table}[h]
+\caption{Trade Results}
+\begin{tabular}{ccc}
+Column Name &amp; Data Type\\
+trade_id &amp; bigint\\
+trader_id &amp; bigint\\
+trade_execution_dt &amp; datetime\\
+profit &amp; bigint\\
+strategy &amp; text
+\end{table}</p>

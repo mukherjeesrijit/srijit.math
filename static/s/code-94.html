@@ -1,0 +1,4 @@
+<p>Account(AccNo, Balance) has (A1, 5000), (A2, 5000), (A3, 10000), (A4, 15000), (A5, 18000). How many rows does this return?</p>
+<pre class="code"><code>SELECT AccNo FROM Account AS A
+WHERE (SELECT COUNT(*) FROM Account AS B WHERE A.Balance &lt; B.Balance)
+   &gt;= (SELECT COUNT(*) FROM Account AS C WHERE A.Balance &gt; C.Balance)</code></pre>

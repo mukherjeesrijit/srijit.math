@@ -1,0 +1,27 @@
+<p>The two arguments to the function \texttt{Mystery(A, n)} in the code below are: (i) an integer array \texttt{A} indexed from \texttt{0}, and (ii) the number \texttt{n} of elements in \texttt{A}. Each element of \texttt{A} is an integer from the set <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">}</span></span></span></span>. The expression \texttt{[0] * (n+1)} creates an array, indexed from \texttt{0}, that contains <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> zeroes.</p>
+<pre class="code"><code>function Mystery(A, n) {
+    found = False;
+    value = None;
+    B = [0] * (n+1);
+
+    for i from 1 to n {
+        B[A[i]] = B[A[i]] + 1;
+    }
+
+    for i from 1 to n {
+        if (found == False) {
+            if (B[A[i]] == 1) {
+                found = True;
+                value = A[i];
+            }
+        }
+    }
+
+    if (found == True) {
+        return(value);
+    } else {
+        return(None);
+    }
+}</code></pre>
+<p>What does the function call \texttt{Mystery([6, 5, 4, 3, 2, 5], 6)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> \texttt{3}</li><li><span class="opt">(b)</span> \texttt{4}</li><li><span class="opt">(c)</span> \texttt{5}</li><li><span class="opt">(d)</span> \texttt{6}</li></ol>

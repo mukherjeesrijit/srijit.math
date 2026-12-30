@@ -173,7 +173,12 @@
       if (header && CFG.feed && !signedIn()) b.textContent = "Sign in";
     });
     const face = document.querySelector(".top .me"); // the feed look: your initial opens the dashboard
-    if (face) { face.hidden = !signedIn(); face.innerHTML = `<b>${shownName()[0].replace(/[<&]/, "?")}</b><span>Dashboard</span>`; }
+    if (face) {
+      face.hidden = !signedIn();
+      // only the MahaKali account (user 3) has a picture; everyone else shows their initial
+      const own = me && me.id === 3 ? '<img class="av" src="/assets/img/kali/mahakali-avatar.webp" alt="">' : `<b>${shownName()[0].replace(/[<&]/, "?")}</b>`;
+      face.innerHTML = `${own}<span>Dashboard</span>`;
+    }
     if (CFG.feed && me && !me.owner) document.body.classList.add("own-words"); // guard.js: no pasting from outside
     document.querySelectorAll("[data-guard]").forEach((el) => el.classList.toggle("locked", !signedIn()));
   }

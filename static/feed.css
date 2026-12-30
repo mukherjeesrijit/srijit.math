@@ -153,3 +153,5 @@ body:has(main[data-landing]) .feedtop .brand { visibility: hidden; }
 @media (max-width: 760px) { .feedtop { padding-left: 12px; padding-right: 12px; } }
 /* the whole card opens the post */
 article.fcard { cursor: pointer; } article.fcard .cbox { cursor: auto; }
+img.av { display: block; object-fit: cover; padding: 0; }
+@media (max-width: 760px) { .me img.av { width: 34px; height: 34px; } .me span:not(.av) { display: none; } }

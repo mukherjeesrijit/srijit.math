@@ -66,7 +66,7 @@
          <div class="post-foot"><div class="acts">${clap}${own || me.owner ? '<button type="button" class="act" data-drop>Delete</button>' : ""}<a class="act read" href="${url(p.problem)}${own ? "#solve" : ""}">${own ? "Edit" : "Solve this problem"} →</a></div>
          ${me.owner && !own ? `<form class="grading"><label>Grade <select>${[...Array(11).keys()].map((n) => `<option${n === (p.grade ?? 10) ? " selected" : ""}>${n}</option>`).join("")}</select></label><textarea rows="2" placeholder="Feedback (everyone sees its first lines)">${esc(p.feedback)}</textarea><button type="submit" class="btn small">Save grade</button></form>` : ""}
          <div class="cbox"></div></div>`
-      : `<header class="chead"><span class="av">${esc(nm(a.name)[0] || "?")}</span><div><div>${who}</div><span class="muted">${ago(p.created)}</span></div></header>
+      : `<header class="chead">${a.id === 3 ? '<img class="av" src="/assets/img/kali/mahakali-avatar.webp" alt="" loading="lazy">' : `<span class="av">${esc(nm(a.name)[0] || "?")}</span>`}<div><div>${who}</div><span class="muted">${ago(p.created)}</span></div></header>
          ${style === "excerpt" ? "" : `<h2><a href="/feed/#post-${p.id}">${esc(p.title)}</a></h2>`}
          ${style === "problem" ? '<div class="statement" hidden></div>' : ""}<div class="excerpt${style === "compact" ? " short" : ""}"><div>${md(p.body)}</div></div>
          <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button><a class="act read" href="/feed/#post-${p.id}">Read →</a></div>

@@ -706,9 +706,10 @@
         : `<p class="muted">Nothing yet. Claps, grades and replies show up here.</p>`;
       math(into);
     };
-    const load = async (into) => {
+    const load = async (into, withPage) => {
       const since = items && items.length ? Math.max(...items.map((n) => n.created)) : 0;
-      const d = await call("GET", "/notifications" + (since ? "?since=" + since : ""));
+      const ask = () => call("GET", "/notifications" + (since ? "?since=" + since : ""));
+      const d = withPage ? await hello("notes", ask) : await ask(); // the Notifications page's came with its one request
       const byId = new Map((items || []).map((n) => [n.id, { ...n, seen: 1 }])); // what it had: seen now
       d.items.forEach((n) => byId.set(n.id, n)); // new ones, and a clap item that came again, replace theirs
       const all = [...byId.values()].sort((a, b) => b.created - a.created).slice(0, 30);
@@ -737,7 +738,7 @@
         page.innerHTML = `<h1>Notifications</h1><div class="notes-page"><p class="muted">Loading…</p></div>`;
         const into = page.querySelector(".notes-page");
         if (items) paint(items, into); // what this browser has, at once; then what's newer
-        load(into).catch(() => { if (!items) into.innerHTML = `<p class="muted">Couldn't load. Please reload the page.</p>`; });
+        load(into, true).catch(() => { if (!items) into.innerHTML = `<p class="muted">Couldn't load. Please reload the page.</p>`; });
       }
     }
   }

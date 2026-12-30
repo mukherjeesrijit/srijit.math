@@ -223,9 +223,18 @@
   // a page the browser prepared ahead (speculation rules, 2026-11-23) asks the Worker only once it is actually shown
   const visible = document.prerendering ? new Promise((r) => document.addEventListener("prerenderingchange", r, { once: true }))
     : Promise.resolve();
+  const notesPage = !!document.querySelector("[data-notifications]");
+  let since = 0; // the newest notification this browser already has
+  if (notesPage) {
+    try {
+      const kept = JSON.parse(localStorage.getItem("bell_" + JSON.parse(localStorage.getItem("community_me")).id)) || [];
+      since = kept.reduce((a, n) => Math.max(a, n.created), 0);
+      if (token) want.push("notes");
+    } catch (e) { /* signed out, or nothing kept */ }
+  }
   const hello = !CF || (!token && !want.length && !discuss) ? Promise.resolve(null) : visible.then(() => cf("/hello", { want,
       problem: discuss ? discuss.dataset.discuss : undefined, u: profileBox ? location.hash.slice(1) || "me" : onTopics ? "me" : undefined, feed_sort: store.get("feed_sort") || "new", post_id: onePost ? onePost[1] : undefined, feed_problem: solutions ? solutions.dataset.solutions : undefined,
-      chat_u: chatU, chat_after: chatAfter, blog_post: blogPost ? blogPost.dataset.love : undefined }, true))
+      chat_u: chatU, chat_after: chatAfter, blog_post: blogPost ? blogPost.dataset.love : undefined, since: notesPage ? since : undefined }, true))
     .then((d) => { if (d.ok && token && !d.signedIn) clear(); return d.ok ? d : null; }) // a sign-in that has run out
     .catch(() => null);
   window.cohortHello = hello;

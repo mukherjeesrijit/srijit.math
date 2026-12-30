@@ -1,0 +1,14 @@
+<p>Consider the following code, in which \texttt{A} is an integer array of length <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> indexed from \texttt{0}, and \texttt{x} is an integer.</p>
+<pre class="code"><code>function foo(A,x,n) {
+    found = False;
+
+    while(found != True) {
+        i = randInt(0,n);
+
+        if (A[i] == x) {
+            found = True;
+        }
+    }
+    return(i);
+}</code></pre>
+<p>Here, \texttt{randInt(0,n)} returns an integer picked uniformly at random from the range <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)}</span></span></span></span>. All integers present in array \texttt{A} are distinct, and integer \texttt{x} is present in array \texttt{A}. Suppose we make the call \texttt{foo(A,x,n)}. What is the expected number of times that the call \texttt{randInt(0, n)} is made from within this call to \texttt{foo(A,x,n)}?</p>

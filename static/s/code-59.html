@@ -1,0 +1,23 @@
+<p>Consider the following code, in which \texttt{A} is an array indexed from \texttt{0} and \texttt{n} is the number of elements in \texttt{A}.</p>
+<pre class="code"><code>function foo(A,n) {
+    L = 0;
+    R = n - 1;
+
+    while (L &lt;= R) {
+        i = ceil((L + R)/2);
+
+        if (A[i] &lt; i) {
+            L = i + 1;
+        } else {
+            if (A[i] &gt; i) {
+                R = i - 1;
+            } else {
+                return(i);
+            }
+        }
+    }
+
+    return(-1);
+}</code></pre>
+<p>Here, \texttt{ceil(x)} returns the smallest integer bigger than or equal to the number \texttt{x}. If \texttt{A = [-5, -4, -3, -2, -1, 4, 6, 8, 10, 12]}, what will \texttt{foo(A, 10)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> -5</li><li><span class="opt">(b)</span> -1</li><li><span class="opt">(c)</span> 4</li><li><span class="opt">(d)</span> 6</li></ol>

@@ -168,3 +168,8 @@ img.av { display: block; object-fit: cover; padding: 0; }
 
 .landing .count { margin: 6px 0 0; font-size: 17px; color: var(--muted, #666); }
 .landing .count b { color: var(--accent, #e8590c); }
+
+.tutlink { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.tutlink[hidden] { display: none; }
+.tutlink input { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border: 1px solid #ddd; border-radius: 8px; font: inherit; }
+.actions .btn[hidden] { display: none; }

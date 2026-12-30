@@ -224,6 +224,38 @@
     more.onclick = () => call("GET", `/feed?p=${encodeURIComponent(slug)}&page=${++page}`).then(add).catch(failed);
   }
 
+  function tutorialLink(slug) {
+    const actions = document.querySelector(".actions");
+    if (!actions) return;
+    const write = actions.querySelector('[data-gate="solve"]'), tut = actions.querySelector('[data-gate="tutorial"]');
+    if (write) write.hidden = true;
+    const open = Object.assign(document.createElement("button"), { type: "button", className: "btn accent", textContent: "Tutorial link" });
+    const form = Object.assign(document.createElement("form"), { className: "tutlink", hidden: true,
+      innerHTML: '<input type="url" aria-label="YouTube link" placeholder="YouTube link"><button type="submit" class="btn small">Save</button><button type="button" class="linkish" data-remove>Remove</button>' });
+    const input = form.querySelector("input"), remove = form.querySelector("[data-remove]");
+    actions.prepend(open);
+    actions.after(form);
+    const save = async (link) => {
+      try {
+        const { url: saved } = await call("POST", "/videos", { problem: slug, url: link });
+        if (tut) tut.hidden = !saved;
+        form.hidden = true;
+        toast(saved ? "Link saved." : "Link removed.");
+      } catch (e) { toast(e.message === "link" ? "That isn't a YouTube link." : "Couldn't save it. Try again."); }
+    };
+    open.onclick = async () => {
+      form.hidden = !form.hidden;
+      if (form.hidden) return;
+      input.value = ""; remove.hidden = true; input.focus();
+      try { // the link it has now, to change it
+        const d = await call("GET", "/content?p=" + encodeURIComponent(slug));
+        if (d.video_url && !input.value) { input.value = d.video_url; remove.hidden = false; }
+      } catch (e) { /* none to show */ }
+    };
+    form.onsubmit = (e) => { e.preventDefault(); if (input.value.trim()) save(input.value); };
+    remove.onclick = () => { if (confirm("Remove the video from this problem?")) save(""); };
+  }
+
   // -- problems by topic -------------------------------------------------------------------------------------------
   const noted = new Map(); // a topic's notes are read from their own page, once
   function notes(key, el) {
@@ -266,6 +298,8 @@
       if (!auth.token()) return; // cohort.js shows the sign-in popup
       // writing is on its own page, in the blog's editor
       const write = "/write/#" + solBox.dataset.solutions;
+      // Srijit's own account doesn't write here (he writes as MahaKali): in its place, the problem's Tutorial link
+      if (auth.me() && auth.me().owner) { tutorialLink(solBox.dataset.solutions); return solutions(); }
       if (location.hash === "#solve") return location.replace(write);
       document.addEventListener("click", (e) => {
         if (!e.target.closest('.actions [data-gate="solve"]')) return;

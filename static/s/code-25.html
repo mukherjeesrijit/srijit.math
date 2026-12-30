@@ -1,0 +1,15 @@
+<p>Consider</p>
+<pre class="code"><code>def fun(L, i=0):
+    if i &gt;= len(L)-1:
+        return 0
+    if L[i] &gt; L[i+1]:
+        L[i+1], L[i] = L[i], L[i+1]
+        return 1+fun(L, i+1)
+    else:
+        return fun(L, i+1)
+data = [5, 3, 4, 1, 2]
+count = 0
+for _ in range(len(data)):
+    count += fun(data)
+print(count)</code></pre>
+<p>The output is <span class="blank"></span>.</p>

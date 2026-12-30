@@ -1,0 +1,15 @@
+<p>Consider</p>
+<pre class="code"><code>def outer():
+    x = []
+    def inner(val):
+        x.append(val)
+        return x
+    return inner
+f1 = outer()
+f2 = outer()
+print(f1(10))   # Line P
+print(f1(20))   # Line Q
+print(f2(30))   # Line R
+print(f1(40))   # Line S</code></pre>
+<p>Which options are correct?
+<ol class="opts"><li><span class="opt">(A)</span> f1 and f2 share the same list x</li><li><span class="opt">(B)</span> Output of Line Q is [10, 20]</li><li><span class="opt">(C)</span> Output of Line R is [10, 20, 30]</li><li><span class="opt">(D)</span> Output of Line S is [10, 20, 40]</li></ol></p>

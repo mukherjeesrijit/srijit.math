@@ -1,0 +1,7 @@
+<p>Consider the following Python function:</p>
+<pre class="code"><code>def fun(D, s1, s2):
+    if s1 &lt; s2:
+        D[s1], D[s2] = D[s2], D[s1]
+        fun(D, s1+1, s2-1)</code></pre>
+<p>What does this function do?
+<ol class="opts"><li><span class="opt">(A)</span> It finds the smallest element in D from index s1 to s2, both inclusive.</li><li><span class="opt">(B)</span> It performs a merge sort in-place on this list D between indices s1 and s2, both inclusive.</li><li><span class="opt">(C)</span> It reverses the list D between indices s1 and s2, both inclusive.</li><li><span class="opt">(D)</span> It swaps the elements in D at indices s1 and s2, and leaves the remaining elements unchanged.</li></ol></p>

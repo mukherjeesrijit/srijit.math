@@ -1,0 +1,211 @@
+// The feed (/feed/, /feed/#post-<id>) and the topics page (/topics/). Sign-in is cohort.js's; the first ten solutions
+// come with the page's one request (cohort.js "/hello"); comments load only when opened. (2026-12-29)
+(function () {
+  const CFG = window.COHORT || {}, API = CFG.community, auth = window.srijitAuth;
+  const feedBox = document.querySelector("[data-feed]"), topicsBox = document.querySelector("[data-topics]");
+  if (!(API && auth && (feedBox || topicsBox))) return;
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+  };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const call = (method, path, body) => fetch(API + path, { method: "POST", headers: { "content-type": "text/plain" },
+    body: JSON.stringify({ t: auth.token(), m: method, b: body || null }) }).then((r) => r.json().then((d) => {
+    if (r.status === 401) { auth.clear(); auth.signIn(); }
+    if (!d.ok) throw new Error(d.error);
+    return d;
+  }));
+  const ERR = { limit: "You've reached today's limit for that. Try again tomorrow.", "too long": "That's too long.",
+    empty: "Write something first.", claps: "You've given all 50 claps to this one.", resting: "Taking a short break. Please try again soon." };
+  const say = (msg) => {
+    const t = Object.assign(document.createElement("div"), { className: "toast", textContent: msg });
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  };
+  const failed = (e) => say(ERR[e.message] || "That didn't work. Please try again.");
+  const math = (el) => window.renderMathInElement && renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true },
+    { left: "\\[", right: "\\]", display: true }, { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false }], throwOnError: false });
+  /** Markdown -> safe HTML; maths is set aside first so nothing touches it, then KaTeX draws it. */
+  function md(text) {
+    const keep = [];
+    const src = String(text).replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g, (m) => { keep.push(m); return "MATHSLOT" + (keep.length - 1) + "X"; });
+    const html = window.marked && window.DOMPurify ? DOMPurify.sanitize(marked.parse(src, { breaks: true, mangle: false, headerIds: false }),
+      { FORBID_TAGS: ["style", "form", "input", "textarea", "button"] }) : esc(src);
+    return html.replace(/MATHSLOT(\d+)X/g, (_, k) => esc(keep[+k]));
+  }
+  function ago(ms) {
+    const m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return m + " min";
+    if (m < 1440) return Math.round(m / 60) + " h";
+    if (m < 43200) return Math.round(m / 1440) + " d";
+    return new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  }
+  const nm = (s) => String(s || "").replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
+  const plural = (n, w, ws) => `${n} ${n === 1 ? w : ws || w + "s"}`;
+  const url = (slug) => (CFG.problems || "/problems/") + encodeURIComponent(slug) + "/";
+  const hello = () => window.cohortHello || Promise.resolve(null);
+
+  // -- cards, statements, comments -------------------------------------------------------------------------------
+  const pages = new Map(); // a problem's statement is read from its own static page, only when a card shows it
+  function statement(el, slug) {
+    if (!pages.has(slug)) pages.set(slug, fetch(`/static/s/${encodeURIComponent(slug)}.html?v=${CFG.v}`)
+      .then((r) => (r.ok ? r.text() : "")).catch(() => ""));
+    pages.get(slug).then((h) => { el.innerHTML = h; el.hidden = !h; math(el); });
+  }
+  function card(p, style, full) {
+    const me = auth.me(), a = p.author, own = me.id === a.id;
+    const el = document.createElement("article");
+    el.className = full ? "fpost blog-post" : "fcard";
+    const who = `<a class="who" href="/dashboard/#${a.id}">${esc(nm(a.name))}</a> ${a.owner ? '<span class="tag">Teacher</span>' : `<span class="lvl">Level ${a.level.n}</span>`}`;
+    const clap = `<button type="button" class="act${p.myClaps ? " on" : ""}" data-clap${own || me.owner ? " disabled" : ""}>👏 <b>${p.claps}</b></button>`;
+    const grade = p.grade != null ? `<span class="graded">Srijit 👏 ${p.grade}/10</span>` : "";
+    el.innerHTML = full
+      ? `<p class="kicker"><a href="/feed/">← Feed</a></p><h1>${esc(p.title)}</h1>
+         <p class="byline">${who} · ${ago(p.created)}${p.edited ? " · edited" : ""}</p><div class="statement" hidden></div>
+         <div class="post-body">${md(p.body)}</div>
+         <div class="post-foot"><div class="acts">${clap}${grade}<a class="act read" href="${url(p.problem)}">${own ? "Edit on the problem page" : "Solve this problem"} →</a></div>
+         <div class="cbox"></div></div>`
+      : `<header class="chead"><span class="av">${esc(nm(a.name)[0] || "?")}</span><div><div>${who}</div><span class="muted">${ago(p.created)}</span></div></header>
+         <h2><a href="#post-${p.id}">${esc(p.title)}</a></h2>
+         ${style === "problem" ? `<div class="statement" hidden></div><div class="excerpt"><div>${md(p.body)}</div></div>` : ""}
+         <div class="acts">${clap}<button type="button" class="act" data-talk-open>💬 <span data-count>${plural(p.replies, "comment")}</span></button>${grade}<a class="act read" href="#post-${p.id}">Read →</a></div>
+         <div class="cbox" hidden></div>`;
+    const st = el.querySelector(".statement");
+    if (st) statement(st, p.problem);
+    math(el);
+    el.querySelector("[data-clap]").onclick = async (e) => {
+      const b = e.currentTarget;
+      try { const r = await call("POST", "/clap", { post: p.id, n: 1 }); b.querySelector("b").textContent = r.claps; b.classList.add("on"); } catch (err) { failed(err); }
+    };
+    const box = el.querySelector(".cbox"), open = el.querySelector("[data-talk-open]");
+    if (open) open.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) comments(box, p, el); };
+    return el;
+  }
+  const writeBox = (ph) => `<form class="cform"><textarea rows="1" maxlength="1000" placeholder="${ph}"></textarea><button type="submit" class="btn small">Post</button></form>`;
+  // Srijit's grade and feedback: a coloured comment pinned above the rest. The words reach only the student and Srijit
+  // (the Worker sends them to no one else); everyone sees the grade.
+  const pinned = (p) => p.grade == null && !p.feedback ? "" : `<li class="pin"><div class="bubble"><b>Srijit</b> <span class="tag">Feedback</span>
+      ${p.grade != null ? `<span class="graded">👏 ${p.grade}/10</span>` : ""}${p.feedback ? `<div class="crop">${md(p.feedback)}</div>` : ""}</div></li>`;
+  /** Long comments are cut to a few lines, so more of the conversation shows; "more" opens one. */
+  const crop = (box) => box.querySelectorAll(".crop").forEach((x) => {
+    if (x.scrollHeight <= x.clientHeight + 4) return;
+    x.classList.add("cut");
+    const b = Object.assign(document.createElement("button"), { type: "button", className: "linkish more", textContent: "… more" });
+    b.onclick = (e) => { e.stopPropagation(); b.textContent = x.classList.toggle("open") ? "less" : "… more"; };
+    x.after(b);
+  });
+  async function comments(box, p, root, given) {
+    const pid = p.id;
+    const paint = (list) => {
+      const me = auth.me(), kids = {}, ids = new Set(list.map((c) => c.id));
+      list.forEach((c) => (kids[ids.has(c.parent) ? c.parent : 0] ||= []).push(c));
+      const one = (c, depth) => {
+        const below = (kids[c.id] || []).map((k) => one(k, depth + 1)).join("");
+        if (c.deleted && !below) return "";
+        return `<li data-c="${c.id}">${c.deleted ? '<p class="muted">Comment deleted.</p>' : `<div class="bubble"><a class="who" href="/dashboard/#${c.user}">${esc(nm(c.name))}</a>${c.owner ? ' <span class="tag">Teacher</span>' : ""}<div class="crop">${md(c.body)}</div></div>
+          <div class="cmeta"><button type="button" class="linkish" data-reply>Reply</button><span>${ago(c.created)}</span>${me.id === c.user || me.owner ? '<button type="button" class="linkish" data-del>Delete</button>' : ""}</div>`}
+          <div class="replybox"></div>${below ? `<ul class="${depth < 3 ? "nest" : ""}">${below}</ul>` : ""}</li>`;
+      };
+      box.innerHTML = `<ul class="thread">${pinned(p)}${(kids[0] || []).map((c) => one(c, 0)).join("")}</ul>${writeBox("Write a comment…")}`;
+      math(box);
+      crop(box);
+      const n = root.querySelector("[data-count]");
+      if (n) n.textContent = plural(list.filter((c) => !c.deleted).length, "comment");
+    };
+    const load = async () => paint((await call("GET", "/post?id=" + pid)).comments);
+    box.onclick = async (e) => {
+      const li = e.target.closest("li");
+      if (e.target.closest("[data-reply]")) {
+        const slot = li.querySelector(".replybox");
+        slot.innerHTML = slot.innerHTML ? "" : writeBox("Reply…");
+        const ta = slot.querySelector("textarea"); if (ta) ta.focus();
+      } else if (e.target.closest("[data-del]") && confirm("Delete this comment?")) {
+        try { await call("DELETE", "/comments/" + li.dataset.c); await load(); } catch (err) { failed(err); }
+      }
+    };
+    box.onsubmit = async (e) => {
+      e.preventDefault();
+      const form = e.target, btn = form.querySelector("button"), li = form.closest("li");
+      btn.disabled = true;
+      try { await call("POST", `/posts/${pid}/comments`, { body: form.querySelector("textarea").value, parent: li ? +li.dataset.c : undefined }); await load(); }
+      catch (err) { failed(err); btn.disabled = false; }
+    };
+    if (given) paint(given); else { box.innerHTML = '<p class="muted">Loading…</p>'; await load().catch(failed); }
+  }
+
+  // -- the feed ------------------------------------------------------------------------------------------------------
+  const SORTS = [["new", "New"], ["top", "Top"]], STYLES = [["compact", "Compact"], ["problem", "Problem first"]];
+  async function feed() {
+    const m = location.hash.match(/^#post-(\d+)$/);
+    if (m) {
+      const h = first ? await hello() : null;
+      first = false;
+      const d = h && h.post ? h.post : await call("GET", "/post?id=" + m[1]);
+      const el = card(d.post, "", true);
+      feedBox.replaceChildren(el);
+      comments(el.querySelector(".cbox"), d.post, el, d.comments);
+      window.scrollTo(0, 0);
+      return;
+    }
+    const sort = store.get("feed_sort") === "top" ? "top" : "new", style = store.get("feed_view") === "problem" ? "problem" : "compact";
+    const name = (list, k) => list.find((x) => x[0] === k)[1];
+    const group = (label, list, attr, on) => `<div><span class="muted">${label}</span><div class="seg">${list.map(([k, n]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === on}">${n}</button>`).join("")}</div></div>`;
+    feedBox.innerHTML = `<details class="filter"><summary aria-label="Filter the feed">${name(SORTS, sort)} · ${name(STYLES, style)} ▾</summary>
+      <div class="menu-pop">${group("Sort", SORTS, "sort", sort)}${group("Cards", STYLES, "style", style)}</div></details>
+      <div class="cards"><p class="soon">Loading…</p></div><button type="button" class="btn ghost small" hidden>Older solutions</button>`;
+    const cards = feedBox.querySelector(".cards"), more = feedBox.querySelector("button.btn");
+    feedBox.querySelector(".menu-pop").onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.sort) store.set("feed_sort", b.dataset.sort); else store.set("feed_view", b.dataset.style);
+      feed().catch(failed);
+    };
+    let page = 0;
+    const add = (d) => {
+      d.posts.forEach((p) => cards.appendChild(card(p, style)));
+      cards.querySelectorAll(".excerpt").forEach((x) => x.classList.toggle("cut", x.scrollHeight > x.clientHeight + 4));
+      more.hidden = !d.more;
+    };
+    const kept = store.get("kept_feed");
+    if (kept && kept.sort === sort) { cards.textContent = ""; add(kept.d); }
+    const h = first ? await hello() : null;
+    first = false;
+    const d = h && h.feed ? h.feed : await call("GET", "/feed?sort=" + sort);
+    store.set("kept_feed", { sort, d });
+    if (!(kept && kept.sort === sort && JSON.stringify(kept.d) === JSON.stringify(d))) { cards.textContent = ""; add(d); } // don't redraw what hasn't changed
+    more.onclick = () => call("GET", `/feed?sort=${sort}&page=${++page}`).then(add).catch(failed);
+  }
+  let first = true;
+
+  // -- problems by topic -------------------------------------------------------------------------------------------
+  async function topics() {
+    const lists = await fetch("/static/topics.json?v=" + CFG.v).then((r) => r.json());
+    let solved = new Set((auth.token() && store.get("kept_solved")) || []); // the list shows at once; the ticks follow
+    const paint = () => {
+      const t = lists.find((l) => l.key === store.get("topic")) || lists[0];
+      const level = store.get("topic_level") === "hard" ? "hard" : "easy";
+      const shown = t.items.filter((i) => i.level === level);
+      let section = "";
+      topicsBox.innerHTML = `<div class="pickrow"><label class="topic"><select aria-label="Topic">${lists.map((l) => `<option value="${l.key}"${l === t ? " selected" : ""}>${esc(l.name)}</option>`).join("")}</select></label>
+        <div class="seg">${["easy", "hard"].map((v) => `<button type="button" data-level="${v}" aria-pressed="${v === level}">${v === "easy" ? "Easy" : "Hard"}</button>`).join("")}</div></div>
+        <p class="muted">${auth.token() ? `${shown.filter((i) => solved.has(i.slug)).length} of ${shown.length} solved` : plural(shown.length, "problem")}</p>
+        ${shown.map((i) => `${i.section === section ? "" : `<h3>${esc((section = i.section))}</h3>`}<a class="prow" href="${url(i.slug)}"><span class="done">${solved.has(i.slug) ? "✓" : ""}</span><b>${esc(i.title)}</b></a>`).join("")}`;
+      topicsBox.querySelector("select").onchange = (e) => { store.set("topic", e.target.value); paint(); };
+      topicsBox.querySelector(".seg").onclick = (e) => { const v = e.target.dataset.level; if (v) { store.set("topic_level", v); paint(); } };
+    };
+    paint();
+    if (!auth.token()) return;
+    const h = await hello();
+    if (!h || !h.profile) return;
+    const now = h.profile.solved.map((s) => s.problem);
+    store.set("kept_solved", now);
+    if (now.length !== solved.size || now.some((s) => !solved.has(s))) { solved = new Set(now); paint(); }
+  }
+
+  auth.ready.then(() => {
+    if (topicsBox) return topics();
+    if (!auth.token()) { feedBox.innerHTML = ""; return; } // cohort.js shows the sign-in popup
+    window.addEventListener("hashchange", () => feed().catch(failed));
+    return feed();
+  }).catch(() => { (feedBox || topicsBox).innerHTML = '<p class="soon">Couldn\'t load. Please reload the page.</p>'; });
+  document.addEventListener("click", (e) => document.querySelectorAll(".filter[open]").forEach((f) => { if (!f.contains(e.target) && e.target.isConnected) f.open = false; }));
+})();

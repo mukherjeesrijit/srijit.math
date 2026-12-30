@@ -54,10 +54,11 @@
   function keep(d) { token = d.token; me = d.me; store.set("community_token", token); store.set("community_me", me); }
   function clear() {
     token = null; me = null;
-    ["community_token", "community_me", "last_latest_in", "kept_profiles", "kept_threads", "last_profile"].forEach((k) => store.set(k, null)); // and what was signed-in only:
+    ["community_token", "community_me", "last_latest_in", "kept_profiles", "kept_threads", "last_profile", "kept_feed", "kept_solved"].forEach((k) => store.set(k, null)); // and what was signed-in only:
     try { Object.keys(localStorage).filter((k) => /^(bell|chat|inbox)_/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* private mode */ }
     refresh();
     if (CF) loadGoogle(); // signed out now: they'll need the sign-in button
+    gate();
   }
 
   // -- signing in: "Continue with Google" ------------------------------------------------------------------
@@ -95,8 +96,26 @@
       googleReady = true;
     }
   }
-  modal.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => { modal.hidden = true; }));
-  modal.addEventListener("click", (e) => { if (e.target === modal) modal.hidden = true; });
+  // A problem, a tutorial and the feed are for members (CFG.feed): signed out, the page stays blurred behind the popup
+  const members = CFG.feed && !!document.querySelector("[data-gate], [data-tutorial], [data-feed]");
+  function gate() {
+    if (!members || token) return;
+    document.documentElement.classList.add("gated");
+    document.querySelector("main").inert = true;
+    askToEnrol();
+  }
+  if (CFG.feed) {
+    const join = modal.querySelector("[data-join]"), seen = Number((store.get("home_proof") || {}).learners) || 0;
+    const built = join ? Number(join.textContent.replace(/\D/g, "")) : 0;
+    if (join && seen >= built + 100) join.textContent = `Join ${(Math.floor(seen / 100) * 100).toLocaleString("en-US")}+ members`;
+    // Google refuses to sign in inside some apps' own browsers (Instagram, Facebook): say what to do
+    if (/Instagram|FBAN|FBAV|Line\//.test(navigator.userAgent)) gbox.querySelector(".gbtn").insertAdjacentHTML("afterend",
+      '<p class="muted">If Google sign-in doesn\'t open here, choose “Open in browser” from the ⋯ menu.</p>');
+    document.querySelectorAll(".tabs a").forEach((a) => a.classList.toggle("on", location.pathname.startsWith(a.getAttribute("href"))));
+  }
+  const dismiss = () => { if (document.documentElement.classList.contains("gated")) location.href = "/"; else modal.hidden = true; };
+  modal.querySelectorAll("[data-close]").forEach((b) => (b.onclick = dismiss));
+  modal.addEventListener("click", (e) => { if (e.target === modal && !document.documentElement.classList.contains("gated")) modal.hidden = true; });
   document.querySelectorAll("[data-enrol]").forEach((b) => (b.onclick = () => !signedIn() && askToEnrol()));
   if (!token && CF) { // signed out: have the button ready for when they press Enroll, but only once the page itself has
     // loaded (2026-11-13: Google's 100 KB script competed with the page on first visits from phones; Enroll still loads it at once)
@@ -137,7 +156,11 @@
       b.classList.toggle("done", signedIn());
       b.textContent = signedIn() ? (header ? shownName() : "You're enrolled ✓") : (header ? "Enroll" : "Enroll for free");
       if (header) b.hidden = signedIn(); // signed in, "Dashboard" in the menu goes to the same place
+      if (header && CFG.feed && !signedIn()) b.textContent = "Sign in";
     });
+    const face = document.querySelector(".top .me"); // the feed look: your initial opens the dashboard
+    if (face) { face.hidden = !signedIn(); face.innerHTML = `<b>${shownName()[0].replace(/[<&]/, "?")}</b><span>Dashboard</span>`; }
+    if (CFG.feed && me && !me.owner) document.body.classList.add("own-words"); // guard.js: no pasting from outside
     document.querySelectorAll("[data-guard]").forEach((el) => el.classList.toggle("locked", !signedIn()));
   }
 
@@ -160,6 +183,11 @@
   if (document.querySelector("[data-leaderboard]")) want.push("board"); // and so does the leaderboard
   const blogPost = document.querySelector("main.blog-post [data-love]"); // a blog post: its ❤️ come with the page's request too (not a problem's ♥)
   if (blogPost) want.push("blog");
+  // the feed look (CFG.feed): the feed page's first ten, and what the topics page needs, come with the same request
+  const onTopics = !!document.querySelector("[data-topics]");
+  const onePost = document.querySelector("[data-feed]") && location.hash.match(/^#post-(\d+)$/);
+  if (document.querySelector("[data-feed]") && token) want.push(onePost ? "post" : "feed");
+  if (onTopics && token) want.push("profile");
   // 💬: the conversation on the messages page, only what's newer than the last message this browser kept (community.js)
   let chatU, chatAfter;
   if (document.querySelector("[data-messages]") && token && me) {
@@ -175,7 +203,7 @@
   const visible = document.prerendering ? new Promise((r) => document.addEventListener("prerenderingchange", r, { once: true }))
     : Promise.resolve();
   const hello = !CF || (!token && !want.length && !discuss) ? Promise.resolve(null) : visible.then(() => cf("/hello", { want,
-      problem: discuss ? discuss.dataset.discuss : undefined, u: profileBox ? location.hash.slice(1) || "me" : undefined,
+      problem: discuss ? discuss.dataset.discuss : undefined, u: profileBox ? location.hash.slice(1) || "me" : onTopics ? "me" : undefined, feed_sort: store.get("feed_sort") || "new", post_id: onePost ? onePost[1] : undefined,
       chat_u: chatU, chat_after: chatAfter, blog_post: blogPost ? blogPost.dataset.love : undefined }, true))
     .then((d) => { if (d.ok && token && !d.signedIn) clear(); return d.ok ? d : null; }) // a sign-in that has run out
     .catch(() => null);
@@ -272,5 +300,6 @@
     session: () => null,
   };
   refresh();
+  gate();
   math(document.querySelector("main"));
 })();

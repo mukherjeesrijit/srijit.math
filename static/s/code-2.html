@@ -1,0 +1,12 @@
+<p>Consider the function computeS(X):</p>
+<pre class="code"><code>computeS(X)
+  S[1] &lt;- 1
+  for i &lt;- 2 to length(X)
+    S[i] &lt;- 1
+    if X[i-1] &lt;= X[i]
+      S[i] &lt;- S[i] + S[i-1]
+    end if
+  end for
+  return S</code></pre>
+<p>Which value is returned for X = [6, 3, 5, 4, 10]?
+<ol class="opts"><li><span class="opt">(A)</span> [1, 1, 2, 3, 4]</li><li><span class="opt">(B)</span> [1, 1, 2, 3, 3]</li><li><span class="opt">(C)</span> [1, 1, 2, 1, 2]</li><li><span class="opt">(D)</span> [1, 1, 2, 1, 5]</li></ol></p>

@@ -1,0 +1,11 @@
+<p>Consider the Python code</p>
+<pre class="code"><code>A={"this","that"}
+B={"that","other"}
+C={"other","this"}
+while "other" in C:
+    if "this" in A:
+        A,B,C=A-B,B-C,C-A
+    if "that" in B:
+        A,B,C=C|A,A|B,B|C</code></pre>
+<p>At the end, which of the sets contains "this"?
+<ol class="opts"><li><span class="opt">(A)</span> Only A</li><li><span class="opt">(B)</span> Only B</li><li><span class="opt">(C)</span> Only C</li><li><span class="opt">(D)</span> A, C</li></ol></p>

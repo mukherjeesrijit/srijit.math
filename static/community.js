@@ -467,8 +467,8 @@
         <span class="muted" data-tip="text">Solve it by hand first, then type it here.</span>
         <span class="muted" data-tip="image" hidden>${me && me.owner ? "Add photos or a PDF of your handwritten pages; Claude turns them into text you can edit."
           : "Add photos or a PDF of your handwritten pages; Claude turns them into text you can edit (up to 20 pages a day)."}</span></div>
-      <p class="hint" data-tip="text">Have a photo of your page? Give it to your own AI app with this prompt
-        <button type="button" class="copy" data-act="copy-prompt">Copy prompt</button> and paste its answer below.</p>
+      ${(window.COHORT || {}).feed && !(me && me.owner) ? "" : `<p class="hint" data-tip="text">Have a photo of your page? Give it to your own AI app with this prompt
+        <button type="button" class="copy" data-act="copy-prompt">Copy prompt</button> and paste its answer below.</p>`}
         <div class="pages-panel" hidden><div class="pages"></div>
           <div class="row"><button type="button" class="btn small ghost" data-act="add-pages">+ Add pages (photos or a PDF)</button>
             <button type="button" class="btn small accent" data-act="convert" disabled>Convert to text</button>
@@ -776,13 +776,17 @@
         <p class="foot links">${p.mine && !p.owner ? `<a class="btn accent small" href="/messages/">💬 Message Srijit</a>` : ""}
           ${p.mine && p.owner ? `<a class="btn accent small" href="/messages/">💬 Messages</a>` : ""}
           <a class="btn ghost small" href="/leaderboard/">Leaderboard</a>
-          <a class="btn ghost small" href="https://srijitmukherjee.com/" target="_blank" rel="noopener">About Teacher</a></p>
+          <a class="btn ghost small" href="https://srijitmukherjee.com/" target="_blank" rel="noopener">About Teacher</a>
+          ${p.mine && (window.COHORT || {}).feed ? `<button type="button" class="btn ghost small" data-signout>Sign out</button>` : ""}
+          ${p.mine && p.owner && (window.COHORT || {}).feed ? `<a class="btn ghost small" href="/blog/write/">Write a blog post</a>` : ""}</p>
         <h2>Solved</h2>
         ${d.solved.length ? `<div class="solved">${d.solved.map((s) => `<a class="scard" href="${PAGES}${encodeURIComponent(s.problem)}/${s.id ? `#post-${s.id}` : ""}">
             <span class="mod">${s.module ? `${esc(s.module)} · ${s.lesson}.${s.n}` : "Practice"}</span><b>${esc(s.title)}</b>
             <span class="when">${s.created ? `Solved ${day(s.created)}` : "Srijit's solution"}</span>
             ${s.id ? `<span class="nums">👏 ${s.claps}${s.grade != null ? ` · Srijit 👏 ${s.grade}/10` : ""} · ${s.replies} repl${s.replies === 1 ? "y" : "ies"}</span>` : ""}</a>`).join("")}</div>`
           : `<p class="soon">${p.mine ? "No solutions yet. Open a problem, press Solve and share yours." : "No solutions yet."}</p>`}`;
+      const so = profileBox.querySelector("[data-signout]");
+      if (so) so.onclick = async () => { try { await call("POST", "/logout", {}); } catch (e) { /* signing out here anyway */ } auth.clear(); location.href = "/"; };
       const rn = profileBox.querySelector("[data-rename]");
       if (rn) rn.onclick = async () => { await rename(); show(); };
       const lf = profileBox.querySelector(".li-form");

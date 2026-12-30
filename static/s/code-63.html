@@ -1,0 +1,9 @@
+<p>In the following pseudocode segment, \texttt{A} denotes an array and \texttt{len(A)} denotes the number of elements in that array. The array is indexed from \texttt{1} to \texttt{len(A)}. Write down the array \texttt{A} in each iteration of the for loop when the input array is \texttt{&lt;20, 3, 9, 12, 70, 6&gt;}.</p>
+<pre class="code"><code>function weirdify(A):
+    for i from 1 to len(A):
+        if i % 2 == 0:
+            A[i] = A[i/2]*A[i]
+        else if i*i &gt; len(A):
+            A[i] = A[i-2] + 4
+        else:
+            A[i] = A[i] - 1</code></pre>

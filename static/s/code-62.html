@@ -1,0 +1,14 @@
+<p>Let \texttt{A}, \texttt{B} and \texttt{C} denote arrays of real numbers, where \texttt{B} has \texttt{n-1} entries and \texttt{A}, \texttt{C} have \texttt{n} entries each. Consider the following algorithm involving the three given arrays.</p>
+<pre class="code"><code>for k from 2 to n:
+    t = B[k-1]
+    B[k-1] = t/A[k-1]
+    A[k] = A[k] - t * B[k-1]
+end for
+for k from 2 to n:
+    C[k] = C[k] - B[k-1] * B[k-1]
+end for
+C[n] = C[n]/ A[n]
+for k from n-1 to 1 with steps of -1:
+    C[k] = (b[k]/A[k]) - B[k] * b[k+1]
+end for</code></pre>
+<p>An arithmetic operation involves addition, subtraction, multiplication or division of real numbers. How many arithmetic operations, in total, are performed in the algorithm above? Note: Integer subtraction in array indices, like \texttt{B[k-1]}, is not to be counted as an arithmetic operation.</p>

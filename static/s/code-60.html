@@ -1,0 +1,12 @@
+<p>Consider the following pseudocodes of two functions, where \texttt{u % 2} denotes the remainder when \texttt{u} is divided by \texttt{2}. The function \texttt{abs(v)} returns the absolute value of an integer \texttt{v}.</p>
+<pre class="code"><code>function foo1(u):
+    if u % 2 == 0 AND abs(u) &gt; 0:
+        u = u + foo2(u-1)
+    return u
+
+function foo2(v):
+    if v % 2 == 1 AND abs(v) &gt; 1:
+        v = v + foo1(v-1)
+    return v</code></pre>
+<p>Which of the following is/are true?</p>
+<ol class="opts"><li><span class="opt">(a)</span> \texttt{foo1}, when called on a positive integer <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span>, returns <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">u</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span></li><li><span class="opt">(b)</span> \texttt{foo2}, when called on an odd positive integer <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span>, returns <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span></li><li><span class="opt">(c)</span> \texttt{foo2(-13)} goes into infinite recursion</li><li><span class="opt">(d)</span> \texttt{foo1(14)} returns \texttt{105}</li></ol>

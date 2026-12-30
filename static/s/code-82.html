@@ -1,0 +1,15 @@
+<p>The arguments to the function \texttt{enigma(A, n)} in the code below are: (i) an integer array \texttt{A} indexed from \texttt{0}, and (ii) the number \texttt{n} of elements in \texttt{A}.</p>
+<pre class="code"><code>function enigma(A, n) {
+    for i from 0 to n - 2 {
+        for j from 0 to n - 2 - i {
+            if (A[j] &gt; A[j+1]) {
+                temp = A[j];
+                A[j] = A[j+1];
+                A[j+1] = temp;
+            }
+        }
+    }
+    return(A[0]);
+}</code></pre>
+<p>What does \texttt{enigma([3, 1, 4, 2, 5], 5)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> 1</li><li><span class="opt">(b)</span> 3</li><li><span class="opt">(c)</span> 4</li><li><span class="opt">(d)</span> 5</li></ol>

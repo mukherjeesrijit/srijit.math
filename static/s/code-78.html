@@ -1,0 +1,15 @@
+<p>The argument to the function \texttt{steps(n)} is a positive integer \texttt{n}. The operator \texttt{%} denotes the remainder after integer division.</p>
+<pre class="code"><code>function steps(n) {
+    count = 0;
+    while (n != 1) {
+        if (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        count = count + 1;
+    }
+    return(count);
+}</code></pre>
+<p>What does \texttt{steps(6)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> 6</li><li><span class="opt">(b)</span> 8</li><li><span class="opt">(c)</span> 3</li><li><span class="opt">(d)</span> 4</li></ol>

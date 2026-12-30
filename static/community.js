@@ -709,7 +709,7 @@
     const load = async (into, withPage) => {
       const since = items && items.length ? Math.max(...items.map((n) => n.created)) : 0;
       const ask = () => call("GET", "/notifications" + (since ? "?since=" + since : ""));
-      const d = withPage ? await hello("notes", ask) : await ask(); // the Notifications page's came with its one request
+      const d = withPage ? await hello("notes", ask).then((h) => h.notes || h) : await ask(); // hello gives the whole reply // the Notifications page's came with its one request
       const byId = new Map((items || []).map((n) => [n.id, { ...n, seen: 1 }])); // what it had: seen now
       d.items.forEach((n) => byId.set(n.id, n)); // new ones, and a clap item that came again, replace theirs
       const all = [...byId.values()].sort((a, b) => b.created - a.created).slice(0, 30);

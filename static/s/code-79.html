@@ -1,0 +1,14 @@
+<p>In the pseudocode below, the function \texttt{Steps(n)} takes a positive integer <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> as input. For positive integers \texttt{a} and \texttt{b}, the expression \texttt{a % b} evaluates to the remainder obtained when \texttt{a} is divided by \texttt{b}.</p>
+<pre class="code"><code>function Steps(n) {
+    count = 0;
+    while (n &gt; 1) {
+        if (n % 2 == 0) {
+            n = n / 2;
+        } else {
+            n = n - 1;
+        }
+        count = count + 1;
+    }
+    return(count);
+}</code></pre>
+<p>Compute the value of \texttt{Steps}<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">13</span><span class="mclose">)</span></span></span></span>.</p>

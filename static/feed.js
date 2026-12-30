@@ -229,9 +229,9 @@
     if (!actions) return;
     const write = actions.querySelector('[data-gate="solve"]'), tut = actions.querySelector('[data-gate="tutorial"]');
     if (write) write.hidden = true;
-    const open = Object.assign(document.createElement("button"), { type: "button", className: "btn accent", textContent: "Tutorial link" });
+    const open = Object.assign(document.createElement("button"), { type: "button", textContent: "Tutorial link" });
     const form = Object.assign(document.createElement("form"), { className: "tutlink", hidden: true,
-      innerHTML: '<input type="url" aria-label="YouTube link" placeholder="YouTube link"><button type="submit" class="btn small">Save</button><button type="button" class="linkish" data-remove>Remove</button>' });
+      innerHTML: '<input type="url" aria-label="YouTube link" placeholder="YouTube link"><button type="submit" class="btn small ghost">Save</button><button type="button" class="linkish" data-remove>Remove</button>' });
     const input = form.querySelector("input"), remove = form.querySelector("[data-remove]");
     actions.prepend(open);
     actions.after(form);
@@ -240,8 +240,8 @@
         const { url: saved } = await call("POST", "/videos", { problem: slug, url: link });
         if (tut) tut.hidden = !saved;
         form.hidden = true;
-        toast(saved ? "Link saved." : "Link removed.");
-      } catch (e) { toast(e.message === "link" ? "That isn't a YouTube link." : "Couldn't save it. Try again."); }
+        say(saved ? "Link saved." : "Link removed.");
+      } catch (e) { say(e.message === "link" ? "That isn't a YouTube link." : "Couldn't save it. Try again."); }
     };
     open.onclick = async () => {
       form.hidden = !form.hidden;

@@ -1,0 +1,15 @@
+<p>The arguments to the function \texttt{enigma(A, n)} in the code below are: (i) an integer array \texttt{A} indexed from \texttt{0}, and (ii) the number \texttt{n} of elements in \texttt{A}.</p>
+<pre class="code"><code>function enigma(A, n) {
+    for i from 0 to n - 2 {
+        for j from 0 to n - 2 - i {
+            if (A[j] &gt; A[j+1]) {
+                temp = A[j];
+                A[j] = A[j+1];
+                A[j+1] = temp;
+            }
+        }
+    }
+    return(A[0]);
+}</code></pre>
+<p>Which of the following statements about the number of operations performed in \texttt{enigma(A,n)} are true? Note that assigning a value to a variable is not considered as an operation.</p>
+<ol class="opts"><li><span class="opt">(a)</span> The number of comparisons performed is proportional to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>.</li><li><span class="opt">(b)</span> The total number of operations depends on the initial order of the array.</li><li><span class="opt">(c)</span> The function always performs the same number of comparisons for a given <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>.</li><li><span class="opt">(d)</span> The function may terminate early if the array is already sorted.</li></ol>

@@ -1,0 +1,15 @@
+<p>The arguments to the function \texttt{enigma(A, n)} in the code below are: (i) an integer array \texttt{A} indexed from \texttt{0}, and (ii) the number \texttt{n} of elements in \texttt{A}.</p>
+<pre class="code"><code>function enigma(A, n) {
+    for i from 0 to n - 2 {
+        for j from 0 to n - 2 - i {
+            if (A[j] &gt; A[j+1]) {
+                temp = A[j];
+                A[j] = A[j+1];
+                A[j+1] = temp;
+            }
+        }
+    }
+    return(A[0]);
+}</code></pre>
+<p>Which of the following statements about the function \texttt{enigma(A,n)} are true?</p>
+<ol class="opts"><li><span class="opt">(a)</span> After execution, the array <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> is sorted in non-decreasing order.</li><li><span class="opt">(b)</span> The function returns the smallest element of the array.</li><li><span class="opt">(c)</span> The function modifies the input array <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>.</li><li><span class="opt">(d)</span> The function breaks down if the array contains repeated elements.</li></ol>

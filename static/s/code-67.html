@@ -1,0 +1,30 @@
+<p>The following question appeared in a quiz: \emph{“Write the code for a function \texttt{SecondBest(A,n)} that takes an array \texttt{A} and a positive integer \texttt{n} as arguments. The elements of \texttt{A} are all integers, and \texttt{n} is the number of elements in \texttt{A}. The call \texttt{SecondBest(A,n)} should return the second largest element in \texttt{A}. If \texttt{A} has no second largest element, then the function should return the special value \texttt{None}.”}</p>
+<p>A student submitted the code below as the answer to this question. In the code the array \texttt{A} is indexed from \texttt{0}.</p>
+<pre class="code"><code>function SecondBest(A, n) {
+  if n == 1 {
+    return(None);
+  }
+
+  first = A[0];
+  second = A[1];
+
+  for i from 2 to (n-1) {
+    if (A[i] &gt;= first) and (A[i] &gt;= second) {
+      second = first;
+      first = A[i];
+    } else {
+      if A[i] &gt;= second {
+        second = A[i];
+      }
+    }
+  }
+
+  if first != second {
+    return(second);
+  } else {
+    return(None);
+  }
+}</code></pre>
+<p>This answer turned out to be wrong; this function gives the correct answer for some valid inputs, and wrong answers for other valid inputs.</p>
+<p>What do the following function calls return? Briefly explain your answer.</p>
+<ol class="opts"><li><span class="opt">(a)</span> \texttt{SecondBest([2,2,3], 3)}</li><li><span class="opt">(b)</span> \texttt{SecondBest([3,2,2], 3)}</li></ol>

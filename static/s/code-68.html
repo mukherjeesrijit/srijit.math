@@ -1,0 +1,29 @@
+<p>The following question appeared in a quiz: \emph{“Write the code for a function \texttt{SecondBest(A,n)} that takes an array \texttt{A} and a positive integer \texttt{n} as arguments. The elements of \texttt{A} are all integers, and \texttt{n} is the number of elements in \texttt{A}. The call \texttt{SecondBest(A,n)} should return the second largest element in \texttt{A}. If \texttt{A} has no second largest element, then the function should return the special value \texttt{None}.”}</p>
+<p>A student submitted the code below as the answer to this question. In the code the array \texttt{A} is indexed from \texttt{0}.</p>
+<pre class="code"><code>function SecondBest(A, n) {
+  if n == 1 {
+    return(None);
+  }
+
+  first = A[0];
+  second = A[1];
+
+  for i from 2 to (n-1) {
+    if (A[i] &gt;= first) and (A[i] &gt;= second) {
+      second = first;
+      first = A[i];
+    } else {
+      if A[i] &gt;= second {
+        second = A[i];
+      }
+    }
+  }
+
+  if first != second {
+    return(second);
+  } else {
+    return(None);
+  }
+}</code></pre>
+<p>This answer turned out to be wrong; this function gives the correct answer for some valid inputs, and wrong answers for other valid inputs.</p>
+<p>Give one example of an input array \texttt{A} with exactly <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span> elements for which the call \texttt{SecondBest(A, 3)} returns a <b>wrong</b> answer. What is this wrong answer? What is the correct answer?</p>

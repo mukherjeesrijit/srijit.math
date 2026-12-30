@@ -1,0 +1,17 @@
+<p>In the following code, \texttt{A} is an array indexed from \texttt{0} whose elements are all positive integers, \texttt{n} is the number of elements in \texttt{A}, and \texttt{x} is a positive integer. The call \texttt{abs(z)} returns the absolute value of integer \texttt{z}.</p>
+<pre class="code"><code>function foo(A,n,x) {
+  max = 0;
+
+  for i from 0 to (n-1) {
+    for j from (i+1) to (n-1) {
+      diff = abs(A[i]-A[j]);
+      if (diff &gt;= x) and (diff &gt;= max) {
+        max = diff;
+      }
+    }
+  }
+
+  return(max);
+}</code></pre>
+<p>If \texttt{A = [10, 8, 10, 4, 10, 7, 1, 2, 2, 9]}, what will \texttt{foo(A, 10, 5)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> 2</li><li><span class="opt">(b)</span> 4</li><li><span class="opt">(c)</span> 6</li><li><span class="opt">(d)</span> 9</li></ol>

@@ -1,0 +1,24 @@
+<p>In the following code, \texttt{A} is an array indexed from \texttt{0} whose elements are all positive integers, and \texttt{n} is the number of elements in \texttt{A}. It is given that \texttt{n} is at least 2. The operator \texttt{*} denotes multiplication.</p>
+<pre class="code"><code>function foo(A,n) {
+  if A[0] &gt; A[1] {
+    first = A[0];
+    second = A[1];
+  } else {
+    first = A[1];
+    second = A[0];
+  }
+
+  for i from 2 to (n-1) {
+    if A[i] &gt; second {
+      if A[i] &gt; first {
+          second = first;
+          first = A[i];
+      } else {
+          second = A[i];
+      }
+    }
+  }
+  return(first * second);
+}</code></pre>
+<p>If \texttt{A = [15, 7, 16, 12, 17, 14, 16, 4, 13, 12]}, what will \texttt{foo(A, 10)} return?</p>
+<ol class="opts"><li><span class="opt">(a)</span> 28</li><li><span class="opt">(b)</span> 144</li><li><span class="opt">(c)</span> 180</li><li><span class="opt">(d)</span> 272</li></ol>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GATE 2026 DA, Q60 · Programming</title>
-<meta name="description" content="Programming, Databases &amp; SQL: GATE 2026 DA, Q60">
+<title>A nested SQL count · Programming</title>
+<meta name="description" content="Programming, Databases &amp; SQL: A nested SQL count">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -12,8 +12,8 @@
 <header class="top feedtop"><a class="brand" href="/">Solve Mathematics.</a>
 <nav class="tabs"><a href="/feed/">Feed</a><a href="/topics/">Problems</a></nav>
 <div class="who-top"><a class="me" href="/dashboard/" aria-label="Dashboard" hidden></a><button class="enrol" data-enrol>Sign in</button></div></header>
-<div class="wrap"><nav class="side"><details><summary><b>Data Structures</b></summary><ol><li><a href="/problems/code-34/">4 problems, from 1.1</a></li></ol></details><details open><summary><b>Databases &amp; SQL</b></summary><ol><li><a href="/problems/code-39/"><span class="num">2.1</span> Candidate keys and BCNF</a></li><li><a href="/problems/code-40/"><span class="num">2.2</span> Candidate keys from three dependencies</a></li><li><a href="/problems/code-41/"><span class="num">2.3</span> Team sizes in SQL</a></li><li><a href="/problems/code-42/"><span class="num">2.4</span> Counting data cuboids</a></li><li><a href="/problems/code-91/"><span class="num">2.5</span> GATE 2025 DA, Q33</a></li><li><a href="/problems/code-92/"><span class="num">2.6</span> GATE 2025 DA, Q62</a></li><li><a href="/problems/code-93/"><span class="num">2.7</span> GATE 2026 DA, Q59</a></li><li><a href="/problems/code-94/" aria-current=page><span class="num">2.8</span> GATE 2026 DA, Q60</a></li><li><a href="/problems/code-95/"><span class="num">2.9</span> GATE 2026 DA, Q61</a></li></ol></details><details><summary><b>Loops &amp; Tracing</b></summary><ol><li><a href="/problems/code-45/">14 problems, from 3.1</a></li></ol></details><details><summary><b>Searching</b></summary><ol><li><a href="/problems/code-56/">4 problems, from 4.1</a></li></ol></details></nav><main class="cohort"><div class="levels" data-here="programming-hard"><nav class="seg" aria-label="View"><a href="/topics/#programming/easy">Easy</a><a href="/topics/#programming/hard" aria-current=true>Hard</a><a href="/topic-notes/programming/">Notes</a></nav></div><p class="crumb"><a href="/topics/">← Programming · Hard · Databases &amp; SQL · Problem 8</a></p>
-<h1>GATE 2026 DA, Q60</h1>
+<div class="wrap"><nav class="side"><details><summary><b>Data Structures</b></summary><ol><li><a href="/problems/code-34/">4 problems, from 1.1</a></li></ol></details><details open><summary><b>Databases &amp; SQL</b></summary><ol><li><a href="/problems/code-39/"><span class="num">2.1</span> Candidate keys and BCNF</a></li><li><a href="/problems/code-40/"><span class="num">2.2</span> Candidate keys from three dependencies</a></li><li><a href="/problems/code-41/"><span class="num">2.3</span> Team sizes in SQL</a></li><li><a href="/problems/code-42/"><span class="num">2.4</span> Counting data cuboids</a></li><li><a href="/problems/code-91/"><span class="num">2.5</span> Counting rows of a loan query</a></li><li><a href="/problems/code-92/"><span class="num">2.6</span> A relational division query</a></li><li><a href="/problems/code-93/"><span class="num">2.7</span> Counting tuples in a calculus query</a></li><li><a href="/problems/code-94/" aria-current=page><span class="num">2.8</span> A nested SQL count</a></li><li><a href="/problems/code-95/"><span class="num">2.9</span> Fewest relations from an ER model</a></li></ol></details><details><summary><b>Loops &amp; Tracing</b></summary><ol><li><a href="/problems/code-45/">14 problems, from 3.1</a></li></ol></details><details><summary><b>Searching</b></summary><ol><li><a href="/problems/code-56/">4 problems, from 4.1</a></li></ol></details></nav><main class="cohort"><div class="levels" data-here="programming-hard"><nav class="seg" aria-label="View"><a href="/topics/#programming/easy">Easy</a><a href="/topics/#programming/hard" aria-current=true>Hard</a><a href="/topic-notes/programming/">Notes</a></nav></div><p class="crumb"><a href="/topics/">← Programming · Hard · Databases &amp; SQL · Problem 8</a></p>
+<h1>A nested SQL count</h1>
 <article class="statement" data-guard><p>Account(AccNo, Balance) has (A1, 5000), (A2, 5000), (A3, 10000), (A4, 15000), (A5, 18000). How many rows does this return?</p>
 <pre class="code"><code>SELECT AccNo FROM Account AS A
 WHERE (SELECT COUNT(*) FROM Account AS B WHERE A.Balance &lt; B.Balance)
@@ -28,7 +28,7 @@ WHERE (SELECT COUNT(*) FROM Account AS B WHERE A.Balance &lt; B.Balance)
 <section class="solve" data-solve="code-94" hidden></section>
 <section class="discuss" data-discuss="code-94" hidden></section>
 <h2 class="sols-head">Solutions</h2><div class="feed sols" data-solutions="code-94"></div>
-<nav class="pager"><a href="/problems/code-93/">← GATE 2026 DA, Q59</a><a href="/problems/code-95/">GATE 2026 DA, Q61 →</a></nav>
+<nav class="pager"><a href="/problems/code-93/">← Counting tuples in a calculus query</a><a href="/problems/code-95/">Fewest relations from an ER model →</a></nav>
 </main></div>
 <div class="modal" hidden><div class="card">
 <div class="google"><h2 data-join>Join 3,333+ members</h2>

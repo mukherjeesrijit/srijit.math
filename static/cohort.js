@@ -299,11 +299,13 @@
     return loading;
   }
   window.cohortContent = () => ready.then(() => (actions && signedIn() ? load() : null)); // used by community.js
+  // a link such as youtu.be/ID?t=766 (a problem inside a long video) starts there
+  const startAt = (url) => { const t = /[?&](?:t|start)=(\d+)/.exec(url || ""); return t ? "?start=" + t[1] : ""; };
   function showVideo() {
     const c = content || {};
     const id = (c.video_url || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
     panel.innerHTML = "<h2>Video</h2>" + (id ? '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' +
-      id[1] + '" allowfullscreen title="Video"></iframe></div>' : '<p class="soon">The video for this problem is coming soon.</p>');
+      id[1] + startAt(c.video_url) + '" allowfullscreen title="Video"></iframe></div>' : '<p class="soon">The video for this problem is coming soon.</p>');
     panel.hidden = false;
     panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }

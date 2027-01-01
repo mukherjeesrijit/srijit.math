@@ -1047,6 +1047,8 @@
   }
 
   // -- the Tutorial page (/problems/<id>/solution/): the video, then Srijit's Idea and Solution, like a blog post --------
+  // a link such as youtu.be/ID?t=766 (a problem inside a long video) starts there
+  const startAt = (url) => { const t = /[?&](?:t|start)=(\d+)/.exec(url || ""); return t ? "?start=" + t[1] : ""; };
   const tutorial = document.querySelector("[data-tutorial]");
   async function startTutorial() {
     const body = tutorial.querySelector(".tut-body"), slug = tutorial.dataset.tutorial;
@@ -1061,7 +1063,7 @@
     const feed = (window.COHORT || {}).feed; // the feed look: a Tutorial is the video; written solutions are posts
     const text = feed ? "" : [d.story ? "## Idea\n\n" + d.story : "", d.solution ? "## Solution\n\n" + d.solution : ""].filter(Boolean).join("\n\n");
     const edit = me && me.owner && !feed ? `<p class="tut-edit"><a class="btn small" href="/blog/write/#problem/${encodeURIComponent(slug)}">Edit</a></p>` : "";
-    body.innerHTML = (id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id[1]}" allowfullscreen title="Video"></iframe></div>` : "") +
+    body.innerHTML = (id ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id[1]}${startAt(d.video_url)}" allowfullscreen title="Video"></iframe></div>` : "") +
       (text ? `<div class="md post">${md(text)}</div>` : (id ? "" : `<p class="soon">The tutorial for this problem is coming soon.</p>`)) + edit;
     math(body);
   }
